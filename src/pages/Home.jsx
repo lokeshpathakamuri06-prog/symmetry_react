@@ -249,7 +249,7 @@ const HomeView = ({ products, projects, blogs }) => {
             subtitle={text.productsSubtitle}
           />
           <Button to="/shop" variant="secondary" size="md" showArrow className="self-start sm:self-auto">
-            Explore All 24+ Pieces
+            Explore All {products.length} Pieces
           </Button>
         </div>
 

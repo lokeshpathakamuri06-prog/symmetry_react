@@ -4,6 +4,7 @@
 
 import { services } from '../data/services';
 import { mapsHref, telHref, mailHref, whatsappHref } from './contact';
+import { SHOP_SIGN_IN } from './shop';
 
 // Words are compared in lower case without punctuation; a topic scores one point per keyword found
 const TOPICS = [
@@ -174,8 +175,10 @@ export const answerFor = (question, { company = {}, name = '' } = {}) => {
       };
     case 'admin':
       return {
-        text: 'Visitors do not need an account: just chat here or use the Contact page. Symmetry team members can sign in to the admin area.',
-        links: [{ label: 'Team sign-in', to: '/admin/login' }],
+        text: SHOP_SIGN_IN
+          ? 'You do not need an account to ask us anything: just chat here or use the Contact page. To see your orders, sign in to My account.'
+          : 'You do not need an account: just chat here, use the Contact page, or order straight from the Shop.',
+        links: [SHOP_SIGN_IN ? { label: 'My account', to: '/account' } : { label: 'Contact us', to: '/contact' }],
       };
     default:
       return {

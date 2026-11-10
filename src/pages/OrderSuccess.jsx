@@ -6,7 +6,7 @@ import { useCustomer } from '../context/CustomerContext';
 import SmartImage from '../components/SmartImage';
 import CheckoutSteps from '../components/shop/CheckoutSteps';
 import { useCart } from '../context/CartContext';
-import { formatINR } from '../lib/shop';
+import { SHOP_SIGN_IN, formatINR } from '../lib/shop';
 
 /** What the payment status means for the shopper */
 const PAYMENT = {
@@ -71,9 +71,15 @@ export const OrderSuccess = () => {
             <button type="button" onClick={() => window.print()} className="px-5 py-2.5 rounded-full border border-line text-[14px] text-fg hover:border-accent inline-flex items-center gap-2">
               <Printer className="w-4 h-4 text-accent" /> Print
             </button>
-            <Link to={signedIn ? `/account/orders/${order.orderId}` : '/account/login?next=/account'} className="px-5 py-2.5 rounded-full border border-line text-[14px] text-fg hover:border-accent">
-              {signedIn ? 'Track this order' : 'Sign in to track your orders'}
-            </Link>
+            {SHOP_SIGN_IN ? (
+              <Link to={signedIn ? `/account/orders/${order.orderId}` : '/account/login?next=/account'} className="px-5 py-2.5 rounded-full border border-line text-[14px] text-fg hover:border-accent">
+                {signedIn ? 'Track this order' : 'Sign in to track your orders'}
+              </Link>
+            ) : (
+              <Link to="/contact" className="px-5 py-2.5 rounded-full border border-line text-[14px] text-fg hover:border-accent">
+                Questions? Contact us
+              </Link>
+            )}
             <Link to="/shop" className="px-5 py-2.5 rounded-full bg-accent text-on-accent text-[14px] font-semibold">
               Continue shopping
             </Link>

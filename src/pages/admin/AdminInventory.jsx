@@ -4,6 +4,12 @@ import { Check, Search, Zap } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { inventory } from '../../services/adminApi';
 import { AVAILABILITY_OPTIONS } from './contentOptions';
+import { useAdminAuth } from '../../context/AdminAuthContext';
+
+// Enter saves the field, the same as clicking away
+const blurOnEnter = (e) => {
+  if (e.key === 'Enter') e.currentTarget.blur();
+};
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -23,6 +29,8 @@ const num = (v) => (v === '' || v == null ? null : Number(v));
 
 /** One product row: edits save on change (selects) or when leaving the field (numbers) */
 const Row = ({ item, selected, onSelect, onSaved, onError }) => {
+  // Only the owner changes prices (the API refuses editors too)
+  const { isOwner } = useAdminAuth();
   const [draft, setDraft] = useState({ stockQuantity: item.stockQuantity ?? '', price: item.price, originalPrice: item.originalPrice ?? '' });
   const [state, setState] = useState(''); // '' | saving | saved
 
@@ -74,13 +82,13 @@ const Row = ({ item, selected, onSelect, onSaved, onError }) => {
         </select>
       </td>
       <td className="px-2 py-2.5 w-28">
-        <input type="number" min={0} step={1} value={draft.stockQuantity} placeholder="—" onChange={(e) => setDraft({ ...draft, stockQuantity: e.target.value })} onBlur={() => commit('stockQuantity')} className={input} aria-label="Pieces in stock" />
+        <input type="number" min={0} step={1} value={draft.stockQuantity} placeholder="—" onChange={(e) => setDraft({ ...draft, stockQuantity: e.target.value })} onBlur={() => commit('stockQuantity')} onKeyDown={blurOnEnter} className={input} aria-label="Pieces in stock" />
       </td>
       <td className="px-2 py-2.5 w-36">
-        <input type="number" min={0} step={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} onBlur={() => commit('price')} className={input} aria-label="Price" />
+        <input type="number" min={0} step={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} onBlur={() => commit('price')} onKeyDown={blurOnEnter} readOnly={!isOwner} title={isOwner ? undefined : 'Only the owner can change prices'} className={input} aria-label="Price" />
       </td>
       <td className="px-2 py-2.5 w-36">
-        <input type="number" min={0} step={1} value={draft.originalPrice} placeholder="—" onChange={(e) => setDraft({ ...draft, originalPrice: e.target.value })} onBlur={() => commit('originalPrice')} className={input} aria-label="M.R.P." />
+        <input type="number" min={0} step={1} value={draft.originalPrice} placeholder="—" onChange={(e) => setDraft({ ...draft, originalPrice: e.target.value })} onBlur={() => commit('originalPrice')} onKeyDown={blurOnEnter} readOnly={!isOwner} title={isOwner ? undefined : 'Only the owner can change prices'} className={input} aria-label="Original price" />
       </td>
       <td className="px-4 py-2.5 w-36">
         <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${BADGE[item.effective]}`}>
@@ -201,7 +209,7 @@ export const AdminInventory = () => {
                   <th className="px-2 py-3 font-semibold">Availability</th>
                   <th className="px-2 py-3 font-semibold text-right">Pieces</th>
                   <th className="px-2 py-3 font-semibold text-right">Price (₹)</th>
-                  <th className="px-2 py-3 font-semibold text-right">M.R.P. (₹)</th>
+                  <th className="px-2 py-3 font-semibold text-right">Original price (₹)</th>
                   <th className="px-4 py-3 font-semibold">On the shop</th>
                 </tr>
               </thead>

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../lib/api';
+import { SHOP_SIGN_IN } from '../lib/shop';
 
 // Shop customer account (symmetry_backend app/api/account.py). The session is an httpOnly cookie;
 // its CSRF token lives here in memory, separate from the admin's.
@@ -8,6 +9,7 @@ const CustomerContext = createContext(null);
 // Set once a visitor has signed in on this browser, so pages only ask the server when it can matter
 const HINT_KEY = 'symmetry_customer';
 const readHint = () => {
+  if (!SHOP_SIGN_IN) return false; // sign-in switched off: everyone is a guest
   try {
     return localStorage.getItem(HINT_KEY) === '1';
   } catch {

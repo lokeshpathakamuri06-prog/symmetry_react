@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LazyMotion, MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { CartProvider } from './context/CartContext';
@@ -8,6 +8,7 @@ import { PublicContentProvider } from './context/PublicContentContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { CustomerProvider } from './context/CustomerContext';
 import RequireCustomer from './components/RequireCustomer';
+import { SHOP_SIGN_IN } from './lib/shop';
 import AdminProtectedRoute from './components/admin/AdminProtectedRoute';
 
 import Header from './components/Header';
@@ -199,8 +200,8 @@ export const App = () => {
                     <Route path="/sourcing" element={<Sourcing />} />
                     <Route path="/shop" element={<Shop />} />
                     <Route path="/shop/:id" element={<ProductDetail />} />
-                    <Route path="/cart" element={<RequireCustomer><Cart /></RequireCustomer>} />
-                    <Route path="/checkout" element={<RequireCustomer><Checkout /></RequireCustomer>} />
+                    <Route path="/cart" element={SHOP_SIGN_IN ? <RequireCustomer><Cart /></RequireCustomer> : <Cart />} />
+                    <Route path="/checkout" element={SHOP_SIGN_IN ? <RequireCustomer><Checkout /></RequireCustomer> : <Checkout />} />
                     <Route path="/order-success" element={<OrderSuccess />} />
                     <Route path="/journal" element={<Journal />} />
                     <Route path="/journal/:id" element={<JournalDetail />} />
@@ -210,9 +211,15 @@ export const App = () => {
                     <Route path="/terms-and-conditions" element={<Policy kind="terms" />} />
                     <Route path="/refund-policy" element={<Policy kind="refunds" />} />
                     <Route path="/shipping-policy" element={<Policy kind="shipping" />} />
-                    <Route path="/account/login" element={<AccountLogin />} />
-                    <Route path="/account" element={<Account />} />
-                    <Route path="/account/orders/:number" element={<AccountOrder />} />
+                    {SHOP_SIGN_IN ? (
+                      <>
+                        <Route path="/account/login" element={<AccountLogin />} />
+                        <Route path="/account" element={<Account />} />
+                        <Route path="/account/orders/:number" element={<AccountOrder />} />
+                      </>
+                    ) : (
+                      <Route path="/account/*" element={<Navigate to="/shop" replace />} />
+                    )}
                     
                     {/* Admin Unprotected Route */}
                     <Route path="/admin/login" element={<AdminLogin />} />

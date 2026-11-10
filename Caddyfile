@@ -1,13 +1,15 @@
-# Symmetry Interiors: website + API on one HTTPS origin.
-# Until a domain is bought, sslip.io maps 169-58-13-62.sslip.io to this server's IP.
-# To switch domains later, replace the hostname below and in the redirect target,
-# and PUBLIC_ORIGIN in symmetry_backend/.env (used for canonical links and the sitemap).
+# Symmetry Interiors: one website + API served on two domains, https://symmetrysolutions.in and
+# https://symmetryinteriors.in (GoDaddy DNS for each: @ and www → 169.58.13.62). Neither redirects to
+# the other; each www redirects to its own bare domain. Caddy gets a certificate per name.
+# PUBLIC_ORIGIN in symmetry_backend/.env (https://symmetryinteriors.in since 2026-11-10) is the canonical one
+# for search engines (canonical links, sitemap, share tags, emails);
+# EXTRA_ORIGINS lists the other addresses so their forms and admin sign-in pass the Origin check.
 
-169-58-13-62.sslip.io {
+symmetrysolutions.in, symmetryinteriors.in {
 	encode zstd gzip
 
 	header {
-		# Short HSTS while the hostname is temporary; raise once a real domain is live
+		# Short HSTS until the domain has run without problems for a while; then raise to 31536000
 		Strict-Transport-Security "max-age=86400"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
@@ -97,7 +99,19 @@ http://127.0.0.1:8090 {
 	file_server
 }
 
-# Old addresses (bare IP and the previous :8080 port) redirect to HTTPS
+# Each www redirects to its own domain (never across domains)
+www.symmetrysolutions.in {
+	redir https://symmetrysolutions.in{uri} permanent
+}
+www.symmetryinteriors.in {
+	redir https://symmetryinteriors.in{uri} permanent
+}
+
+# The old addresses (temporary sslip hostname, bare IP, the previous :8080 port) redirect to the main domain
+169-58-13-62.sslip.io {
+	redir https://symmetryinteriors.in{uri} permanent
+}
+
 http://169.58.13.62, http://:8080 {
-	redir https://169-58-13-62.sslip.io{uri} permanent
+	redir https://symmetryinteriors.in{uri} permanent
 }

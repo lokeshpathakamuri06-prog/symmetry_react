@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Eye, Star, ArrowRight, ShoppingBag, Check } from 'lucide-react';
+import { Heart, Eye, ArrowRight, ShoppingBag, Check } from 'lucide-react';
 import { m } from 'framer-motion';
 import { useCart } from '../../context/CartContext';
 import AppleCardWrapper from './AppleCardWrapper';
@@ -188,7 +188,7 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
       </div>
 
       {/* =========================================================================
-          LINE-MASK MOTION TEXT: CATEGORY, SERIF NAME, RATING & PRICING
+          LINE-MASK MOTION TEXT: CATEGORY, SERIF NAME, STOCK & PRICING
       ========================================================================= */}
       <div className="p-3.5 sm:p-5 flex flex-col flex-1">
         {/* Category Line */}
@@ -207,19 +207,9 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
           </Link>
         </div>
 
-        {/* Rating & Review Row */}
+        {/* Stock Status Badge */}
         <div className="flex items-center gap-2 mb-2">
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#4A5D4E] text-white text-[11px] font-semibold tracking-wide shadow-2xs">
-            <span>{product.rating ? product.rating.toFixed(1) : '4.9'}</span>
-            <Star className="w-2.5 h-2.5 fill-white text-white" />
-          </div>
-
-          <span className="text-[11px] sm:text-xs text-[#4F6467] dark:text-[#AEB7BE] font-light">
-            ({product.reviewCount || 18})
-          </span>
-
-          {/* Stock Status Badge */}
-          <span className={`ml-auto inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-medium ${
+          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-medium ${
             isInStock(product)
               ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10'
               : 'text-amber-700 dark:text-amber-300 bg-amber-500/10'
@@ -239,8 +229,9 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
             <span className="text-base sm:text-lg md:text-2xl font-semibold text-[#131E20] dark:text-[#F5F1E8]">
               ₹{product.price.toLocaleString('en-IN')}
             </span>
+            <span className="text-[10px] sm:text-xs text-[#6B8083] dark:text-[#7D8A95]">+ GST</span>
 
-            {product.originalPrice && (
+            {product.originalPrice > product.price && (
               <span className="text-xs sm:text-sm text-[#6B8083] dark:text-[#7D8A95] line-through font-light">
                 ₹{product.originalPrice.toLocaleString('en-IN')}
               </span>

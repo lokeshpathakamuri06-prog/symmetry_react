@@ -24,6 +24,9 @@ import { usePublicContent } from '../context/PublicContentContext';
 import { heroImage } from '../lib/staticImages';
 import PageHero from '../components/PageHero';
 
+const PRICE_MIN = 50000;
+const PRICE_STEP = 25000;
+
 // Loads published content, then renders the page exactly as before
 export const Shop = () => {
   const { content, status, retry } = usePublicContent();
@@ -38,11 +41,18 @@ const ShopView = ({ products, shopCategories }) => {
   // State
   const [sortBy, setSortBy] = useState('featured');
   const [searchQuery, setSearchQuery] = useState('');
-  const [priceRange, setPriceRange] = useState(500000);
+  // null = no price limit; the slider's top is the dearest product, rounded up to a slider step
+  const [priceRange, setPriceRange] = useState(null);
   const [stockFilter, setStockFilter] = useState('all'); // 'all', 'in-stock', 'made-to-order'
   const [currentPage, setCurrentPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+
+  const priceCeiling = useMemo(
+    () => Math.max(PRICE_MIN, Math.ceil(Math.max(0, ...products.map((p) => p.price || 0)) / PRICE_STEP) * PRICE_STEP),
+    [products],
+  );
+  const maxPrice = priceRange ?? priceCeiling;
 
   const itemsPerPage = 6; // Allows immediate multi-page navigation across our curated catalog
   const gridTopRef = useRef(null);
@@ -61,7 +71,7 @@ const ShopView = ({ products, shopCategories }) => {
   const handleReset = () => {
     setSortBy('featured');
     setSearchQuery('');
-    setPriceRange(500000);
+    setPriceRange(null);
     setStockFilter('all');
     setCurrentPage(1);
     const next = new URLSearchParams(searchParams);
@@ -84,7 +94,7 @@ const ShopView = ({ products, shopCategories }) => {
           selectedCategory === 'all' || p.category === selectedCategory;
 
         // Price Match
-        const matchesPrice = p.price <= priceRange;
+        const matchesPrice = priceRange === null || p.price <= priceRange;
 
         // Stock Match
         const matchesStock =
@@ -107,12 +117,11 @@ const ShopView = ({ products, shopCategories }) => {
       .sort((a, b) => {
         if (sortBy === 'price-asc') return a.price - b.price;
         if (sortBy === 'price-desc') return b.price - a.price;
-        if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
         if (sortBy === 'newest') return (Date.parse(b.addedAt) || 0) - (Date.parse(a.addedAt) || 0);
         if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
       });
-  }, [selectedCategory, priceRange, stockFilter, searchQuery, sortBy]);
+  }, [products, selectedCategory, priceRange, stockFilter, searchQuery, sortBy]);
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage) || 1;
@@ -131,7 +140,7 @@ const ShopView = ({ products, shopCategories }) => {
   const isFiltered =
     selectedCategory !== 'all' ||
     searchQuery !== '' ||
-    priceRange < 500000 ||
+    priceRange !== null ||
     stockFilter !== 'all';
 
   return (
@@ -338,24 +347,25 @@ const ShopView = ({ products, shopCategories }) => {
                   Max Price
                 </h4>
                 <span className="text-xs font-mono font-medium text-fg">
-                  ₹{priceRange.toLocaleString('en-IN')}
+                  ₹{maxPrice.toLocaleString('en-IN')}
                 </span>
               </div>
               <input
                 type="range"
-                min="50000"
-                max="500000"
-                step="25000"
-                value={priceRange}
+                min={PRICE_MIN}
+                max={priceCeiling}
+                step={PRICE_STEP}
+                value={maxPrice}
                 onChange={(e) => {
-                  setPriceRange(Number(e.target.value));
+                  const value = Number(e.target.value);
+                  setPriceRange(value >= priceCeiling ? null : value);
                   setCurrentPage(1);
                 }}
                 className="w-full accent-[#36656B] cursor-pointer"
               />
               <div className="flex justify-between text-[10px] font-mono text-subtle mt-1.5">
                 <span>₹50,000</span>
-                <span>₹5,00,000</span>
+                <span>₹{priceCeiling.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </aside>
@@ -388,7 +398,6 @@ const ShopView = ({ products, shopCategories }) => {
                     <option value="price-asc">Price: Low to High</option>
                     <option value="price-desc">Price: High to Low</option>
                     <option value="newest">Newest First</option>
-                    <option value="rating">Most Popular</option>
                     <option value="name-asc">Alphabetical (A-Z)</option>
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 text-accent absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -499,10 +508,10 @@ const ShopView = ({ products, shopCategories }) => {
           setSortBy(sort);
           setDrawerOpen(false);
         }}
-        maxPrice={500000}
-        currentPrice={priceRange}
+        maxPrice={priceCeiling}
+        currentPrice={maxPrice}
         onPriceChange={(val) => {
-          setPriceRange(val);
+          setPriceRange(val >= priceCeiling ? null : val);
           setCurrentPage(1);
         }}
         stockFilter={stockFilter}

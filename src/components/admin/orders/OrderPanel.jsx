@@ -4,6 +4,7 @@ import { Check, FileText, Mail, MapPin, Phone, Trash2, Truck, X, ExternalLink } 
 import { orders as ordersApi, inbox } from '../../../services/adminApi';
 import { ORDER_FLOW, STATUS, NEXT_ACTION, nextStatus, PAYMENT, PAYMENT_STATUSES, refundDue, inr, dateTime, shortDate } from './orderMeta';
 import { StatusPill, PaymentPill } from './OrderPills';
+import { useAdminAuth } from '../../../context/AdminAuthContext';
 
 const Label = ({ children }) => <p className="text-[11px] font-semibold uppercase tracking-wider text-adm-muted mb-2">{children}</p>;
 
@@ -76,6 +77,9 @@ const Progress = ({ status }) => {
  * invoice and notes. onChanged(order) after every save; onDeleted() after delete.
  */
 export const OrderPanel = ({ order, onChanged, onDeleted, onClose }) => {
+  const { isOwner } = useAdminAuth();
+  // Invoiced or paid orders are sales records: cancel them instead (the API refuses the delete too)
+  const canDelete = isOwner && !order.invoiceNumber && !['paid', 'refunded'].includes(order.paymentStatus);
   // Form fields start from the order; the parent remounts this panel (key) when another order opens
   const [delivery, setDelivery] = useState(() => ({
     courier: order.courier || '',
@@ -148,9 +152,11 @@ export const OrderPanel = ({ order, onChanged, onDeleted, onClose }) => {
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={remove} title="Delete permanently" className="p-2 rounded-lg text-adm-muted hover:text-red-600 hover:bg-red-500/10">
-            <Trash2 className="w-4 h-4" />
-          </button>
+          {canDelete && (
+            <button onClick={remove} title="Delete permanently" className="p-2 rounded-lg text-adm-muted hover:text-red-600 hover:bg-red-500/10">
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
           {onClose && (
             <button onClick={onClose} title="Close" className="p-2 rounded-lg text-adm-muted hover:text-adm-fg hover:bg-adm-fg/5">
               <X className="w-4 h-4" />

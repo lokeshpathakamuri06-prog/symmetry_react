@@ -590,6 +590,57 @@ _Last updated: 2026-10-18 (admin end-to-end check, permanent delete); 2026-10-17
 - **Razorpay test payment worked on the preview** (order SYM-261025-355A paid, Netbanking/domestic card; `4111…` is refused as an international card).
 - **Shoppers can cancel their own orders** (My Account → order → Cancel order), following the Cancellation & Refund Policy: free while `pending`/`confirmed`, or `processing` within 24 h of ordering; later the button is replaced by "contact us". `POST /api/account/orders/{number}/cancel` (customer CSRF): puts stock back, sets `cancelled`, adds "Cancelled by the customer …" to admin notes, sends the cancelled email. A paid order stays `paid` → admin shows a red **Refund due** pill and a hint; the admin refunds in the Razorpay dashboard and sets payment to Refunded (no automatic refunds). A payment that completes after cancelling keeps the order cancelled and skips the "paid" email. No migration. Tests: 3 new in `test_accounts_emails.py`; full suite 195 passed, 1 skipped. Preview API + site rebuilt (previous site in `/root/preview/dist.bak-2026-10-25b`).
 
+### 2026-11-02: Issues report, Phase 1 quick fixes (live 2026-11-02, with the domain)
+**Why:** the client's issues report of 2026-10-30 (tested on a stripped zip copy, so "missing images", ".env.example" and "image upload" do not apply to the server). Plan with phases and 42 test cases: https://claude.ai/artifact/5XrMsK5u7yo9TCADcimNoc
+- **Shop price filter** (`Shop.jsx`, `FilterDrawer.jsx`): the slider's top is the dearest product (rounded up to ₹25,000) instead of a fixed ₹5,00,000; at the top there is no limit, so new expensive products always show. The list also recalculates when product data changes.
+- **Prices:** "+ GST" on product cards (both), "+ 18% GST" on the product page and quick view; the struck-through price is no longer called "M.R.P." (Admin → Inventory column: "Original price"). GST rate, free-delivery amount and delivery fee live once in `lib/shop.js` (same values as the API).
+- **Delivery text** on the product page follows the price: free above ₹1,50,000, otherwise ₹3,500 (was always "Includes installation and insured delivery").
+- **Star ratings removed** (cards, product page, "Most Popular"/"Customer Rating" sorts, admin Rating/Review count fields); the database columns stay.
+- **Breadcrumb** shows the category name; **Home** button shows the real product count; wrong product/project/journal links show the 404 page instead of jumping to the list.
+- **Chatbot:** "login/admin" questions now point to My account, not the admin sign-in.
+- **Admin → Inventory:** Enter saves a field.
+- **Backend roles:** `require_owner` (`app/auth/deps.py`). Owner-only: deleting orders, orders CSV export, Admin → Customers (API), price changes (inventory and product editor). The admin hides those for editors.
+- **Orders with an invoice number or a payment (paid/refunded) can't be deleted** (409 "Cancel it instead").
+- **Spam limits** (`public_forms.py`): 20 per 10 min for each form from one IP (was 5 shared by all forms) plus 5 per email address.
+- **Tests:** new `tests/test_roles.py`; per-IP/per-email/separate-form limit tests in `test_forms_inbox.py`.
+- **Verified:** backend suite passes (new role and limit tests included); lint 0 errors (48 warnings, was 49); build passes. Browser check on the preview at 1440 and 390 px, 24/24: no ratings, "+ GST" on cards and product page, delivery text by price, slider top ₹5,00,000 for a ₹4,85,000 dearest product and the filter narrows 19 → 2, category-name breadcrumb, 404 page for a wrong product link, "Explore All 19 Pieces", no sideways scroll, no JS errors.
+- **Preview updated** (previous build kept at `/root/preview/dist.bak-phase1`). Not committed, not live.
+
+### 2026-11-02: Domain symmetrysolutions.in (live)
+- **DNS (GoDaddy):** `www` → `169.58.13.62` ✅. `@` has `169.58.13.62` **plus** GoDaddy forwarding addresses `15.197.225.128` and `3.33.251.168` (answer 405); these must be deleted (turn Forwarding off) before going live, or 2 in 3 visitors and Let's Encrypt's check land at GoDaddy.
+- **Prepared:** Caddyfile site `symmetrysolutions.in`; `www`, the sslip hostname, the bare IP and `:8080` redirect to it (validated with `caddy validate`). Backend `.env`: `PUBLIC_ORIGIN=https://symmetrysolutions.in` (takes effect when the API is rebuilt). `ops/healthcheck.sh` default address. OPERATIONS § Addresses.
+- **Live 2026-11-02** (the client ran the deploy after GoDaddy forwarding records were removed): Let's Encrypt certificate to 2027-01-31; `/`, `/shop`, `/about`, `/contact`, `/admin/login`, `/api/health` 200; `www`, sslip, bare IP and http redirect to `https://symmetrysolutions.in`; sitemap and canonical use the domain; preview unchanged. Next: Google Search Console + sitemap.
+- **Go live:** after the DNS fix, rebuild the API, then the web container; then raise HSTS once stable and update the Razorpay webhook URL when payments are switched on. Preview stays on the sslip hostname.
+
+### 2026-11-04: Move to symmetryinteriors.in prepared (not live)
+- **Prepared, not active:** `symmetry_react/Caddyfile.symmetryinteriors` (main site `symmetryinteriors.in`; `www`, `symmetrysolutions.in` + `www`, sslip and bare IP redirect to it; `caddy validate` ok) and `symmetry_backend/ops/switch-to-symmetryinteriors.sh` (refuses to run until `@` and `www` point only to 169.58.13.62; then backup, Caddyfile swap keeping `Caddyfile.symmetrysolutions`, `PUBLIC_ORIGIN`, rebuild API then web, waits for HTTPS). The client runs the script.
+- **Decision 2026-11-04:** stay on `symmetrysolutions.in`; the move waits until `symmetryinteriors.in` is registered and verified. The prepared files stay for then.
+- **2026-11-04 DNS:** `symmetryinteriors.in` is not registered (NXDOMAIN at the .in registry); `symmetrysolutions.in` has no A records at GoDaddy any more, so the live site is unreachable by domain until they are restored.
+
+### 2026-11-10 (later): Both domains side by side — LIVE
+- **SEO moved to symmetryinteriors.in (live 2026-11-10):** `PUBLIC_ORIGIN=https://symmetryinteriors.in`, `EXTRA_ORIGINS` = the other three; sslip/bare IP redirect to the new domain (`ops/make-symmetryinteriors-canonical.sh`, undo with `--undo`). Verified: canonical/og:url/og:image on both domains → symmetryinteriors.in, sitemap 60 URLs all on it, robots `Sitemap:` line, schema.org data. Client to do: Search Console (Domain property via GoDaddy TXT, submit sitemap, request indexing), update Google Business Profile and social links.
+- **Live 2026-11-10 12:20** (client ran `ops/enable-dual-domain.sh`): Let's Encrypt certificates for `symmetryinteriors.in` and `www.symmetryinteriors.in` to 2027-02-08. Both bare domains 200 on `/`, `/shop`, `/contact`, `/about`, `/admin/login`, `/api/health`, sitemap, robots, JS and images; each www 301 → own domain; http 308 → https; API allows all four origins; canonical stays symmetrysolutions.in; no API errors.
+
+- **Requirement changed:** `symmetrysolutions.in` and `symmetryinteriors.in` both serve the same site, no redirect between them; each `www` redirects to its own bare domain. DNS for all four names → 169.58.13.62 (verified 8.8.8.8 / 1.1.1.1, no AAAA).
+- **Backend:** new setting `EXTRA_ORIGINS` (comma-separated) added to the Origin check (`app/config.py`), test `test_extra_origins_allowed`. `PUBLIC_ORIGIN` stays `https://symmetrysolutions.in` = canonical for SEO, sitemap and emails.
+- **Caddy:** site block `symmetrysolutions.in, symmetryinteriors.in` (all routes unchanged), separate www redirects. Frontend build needs no change (API calls are relative).
+- **Deploy:** `symmetry_backend/ops/enable-dual-domain.sh` builds the API from the *live* code snapshot `/root/dev/.deploy/api-dual-domain` + the fix (the Nov 4 work in the repo is not shipped), reloads Caddy in place, tags old images `:before-dual-domain`. Rollback: `ops/rollback-dual-domain.sh`. `switch-to-symmetryinteriors.sh` / `Caddyfile.symmetryinteriors` are superseded.
+- Known: `tests/test_payments.py::test_checkout_config_without_keys` fails on the repo's unreleased Nov 4 change (`accounts` key in checkout-config), unrelated.
+
+### 2026-11-10: Domain move approved, waiting for registration
+- Client approved the move to `symmetryinteriors.in` (old domain 301-redirects, path kept). Still **NXDOMAIN at the .in registry**, so nothing switched.
+- `ops/switch-to-symmetryinteriors.sh` hardened: DNS checked on 8.8.8.8 and 1.1.1.1, refuses a foreign AAAA record, safe to re-run (rollback copies `Caddyfile.symmetrysolutions` / `.env.before-symmetryinteriors.in` never overwritten), updates the `healthcheck.sh` default address, prints redirect checks at the end. Prepared Caddyfile re-validated (Caddy 2.11.7).
+- To go live: register the domain, DNS `@` and `www` A `169.58.13.62` (Forwarding off, no AAAA), then run the script.
+
+### 2026-11-04: Shop sign-in switched off (guest checkout); online payment stays test-only — LIVE 2026-11-10
+- **Live 2026-11-10** via `symmetry_backend/ops/release-guest-checkout.sh` (undo: `--undo`; old images tagged `:before-guest`, backups in `/root/backups/guest-checkout`). `CUSTOMER_ACCOUNTS=false` in `.env`; website image identical to the tested preview build. Checked on both domains: checkout-config `accounts:false`, `/api/account/me` 404, all pages 200, certificates kept, no API errors. Full suite 210 passed (test_payments updated for the `accounts` key). Online payment still test-only (preview).
+**Why:** requested: remove the shop login for now; keep payment integration as a test only.
+- **One switch on each side:** API `CUSTOMER_ACCOUNTS` (default **false**; `app/config.py`) and website `VITE_CUSTOMER_ACCOUNTS` (unset = off; `SHOP_SIGN_IN` in `src/lib/shop.js`). Turning sign-in back on later = set both to `true` and rebuild; all account code is kept.
+- **Off (now):** no Sign in / My account in the header; `/account/*` goes to the Shop; the cart is kept in the browser (`symmetry_guest_cart`, prices and stock from the live catalogue); anyone checks out with name, email, phone and address; the order success page offers "Contact us" instead of order tracking; order emails have no account link; the `/account` API answers 404 and an old sign-in cookie is ignored; guest orders use the same per-IP and per-email limits. Policy pages (Privacy, Terms, Shipping) word account parts for guests; updated date 4 November 2026.
+- **Payments:** unchanged code. Live has no Razorpay keys, so checkout offers Cash on Delivery or "we send a payment link"; Razorpay test keys only in `/root/preview/api.env`.
+- **Tests:** `tests/test_guest_checkout.py` (5); the rest of the suite runs with `CUSTOMER_ACCOUNTS=true` (conftest). Browser test on the preview at 1440 and 390 px, 24/24: no sign-in icon, `/account/login` → Shop, Add to cart stays on the product, cart without sign-in and after reload, guest checkout, COD order placed (SYM-261104-0055, SYM-261104-29CB in `symmetry_preview`), success page with Contact us, cart emptied, no sideways scroll, no JS errors.
+- **Preview updated** (previous build at `/root/preview/dist.bak-guest`). Not live, not committed.
+
 ## Known issues (open)
 | # | Issue | Fixed by |
 |---|---|---|

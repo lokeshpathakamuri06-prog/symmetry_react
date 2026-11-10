@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatINR } from '../../lib/shop';
+import { FREE_DELIVERY_ABOVE, formatINR } from '../../lib/shop';
 import { useCart } from '../../context/CartContext';
 
 const Row = ({ label, children, className = '' }) => (
@@ -10,7 +10,7 @@ const Row = ({ label, children, className = '' }) => (
 );
 
 /**
- * Price details as on Flipkart: price at M.R.P., discount, GST, delivery, total and what the
+ * Price details as on Flipkart: price at the original price, discount, GST, delivery, total and what the
  * shopper saves. Same rules as the API (18% GST; free delivery above ₹1,50,000).
  */
 export const PriceDetails = ({ className = '' }) => {
@@ -41,7 +41,7 @@ export const PriceDetails = ({ className = '' }) => {
         </p>
       )}
       {shipping > 0 && (
-        <p className="pt-2 text-[13px] text-muted">Free delivery on orders above {formatINR(150000)} (before GST).</p>
+        <p className="pt-2 text-[13px] text-muted">Free delivery on orders above {formatINR(FREE_DELIVERY_ABOVE)} (before GST).</p>
       )}
     </div>
   );

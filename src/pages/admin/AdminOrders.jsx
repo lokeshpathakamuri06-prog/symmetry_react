@@ -6,6 +6,7 @@ import OrderPanel from '../../components/admin/orders/OrderPanel';
 import { ORDER_STATUSES, STATUS, inr, dateTime, itemCount } from '../../components/admin/orders/orderMeta';
 import { StatusPill, PaymentPill } from '../../components/admin/orders/OrderPills';
 import { inbox, orders as ordersApi } from '../../services/adminApi';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 
 const Stat = ({ label, value, hint }) => (
   <div className="adm-card px-5 py-4">
@@ -16,6 +17,7 @@ const Stat = ({ label, value, hint }) => (
 );
 
 export const AdminOrders = () => {
+  const { isOwner } = useAdminAuth();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
@@ -97,12 +99,14 @@ export const AdminOrders = () => {
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From date" className="px-3 py-2 rounded-xl adm-input text-[13px]" />
             <span className="text-adm-muted text-[12px]">to</span>
             <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To date" className="px-3 py-2 rounded-xl adm-input text-[13px]" />
-            <a
-              href={ordersApi.exportUrl({ status: filter, q, from, to })}
-              className="px-4 py-2 rounded-xl bg-adm-accent hover:bg-adm-accent-hover text-adm-on-accent text-[13px] font-semibold inline-flex items-center gap-2"
-            >
-              <Download className="w-4 h-4" /> Export CSV
-            </a>
+            {isOwner && (
+              <a
+                href={ordersApi.exportUrl({ status: filter, q, from, to })}
+                className="px-4 py-2 rounded-xl bg-adm-accent hover:bg-adm-accent-hover text-adm-on-accent text-[13px] font-semibold inline-flex items-center gap-2"
+              >
+                <Download className="w-4 h-4" /> Export CSV
+              </a>
+            )}
           </div>
         </div>
 

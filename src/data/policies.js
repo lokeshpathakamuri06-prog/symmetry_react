@@ -8,7 +8,9 @@
  * Keep the `path`s in step with POLICY_PAGES in symmetry_backend app/seo.py.
  */
 
-export const POLICY_UPDATED = '22 October 2026';
+import { SHOP_SIGN_IN } from '../lib/shop';
+
+export const POLICY_UPDATED = '4 November 2026';
 
 const who = (c) => c.companyName || 'Symmetry Interiors & Building Solutions Pvt. Ltd.';
 const reach = (c) =>
@@ -26,7 +28,9 @@ export const POLICIES = {
       {
         heading: 'What we collect',
         items: () => [
-          'Account details: your name, email address, mobile number and, if you set one, a password (stored only in scrambled form).',
+          SHOP_SIGN_IN
+            ? 'Account details: your name, email address, mobile number and, if you set one, a password (stored only in scrambled form).'
+            : 'Order details: your name, email address, mobile number and delivery address.',
           'Order details: delivery address, PIN code, delivery notes, the products you order and your order history.',
           'Enquiries and applications: what you write in the contact, consultation, catalogue, newsletter and careers forms, and any CV you upload.',
           'Technical data: your browser type, device and IP address, kept in server logs for security.',
@@ -41,7 +45,9 @@ export const POLICIES = {
       {
         heading: 'How we use your information',
         items: () => [
-          'To create and run your account, take your order, deliver and install it, and send you order updates.',
+          SHOP_SIGN_IN
+            ? 'To create and run your account, take your order, deliver and install it, and send you order updates.'
+            : 'To take your order, deliver and install it, and send you order updates.',
           'To reply to your enquiries, arrange consultations and site visits, and consider job applications.',
           'To send our newsletter, only if you subscribed. You can unsubscribe at any time.',
           'To prevent fraud, keep the website secure, and meet our tax and legal obligations.',
@@ -62,13 +68,13 @@ export const POLICIES = {
       {
         heading: 'How long we keep it',
         body: () => [
-          'We keep order and invoice records for as long as tax law requires (currently at least eight years). Other information is kept while your account is active or as long as it is needed for the purpose it was given, and then deleted.',
+          `We keep order and invoice records for as long as tax law requires (currently at least eight years). Other information is kept${SHOP_SIGN_IN ? ' while your account is active or' : ''} as long as it is needed for the purpose it was given, and then deleted.`,
         ],
       },
       {
         heading: 'Your rights',
         body: (c) => [
-          `You can see and update your details in My Account. You can also ask us for a copy of your information, ask us to correct or delete it, or withdraw consent for the newsletter: ${reach(c)}. We reply within 30 days.`,
+          `${SHOP_SIGN_IN ? 'You can see and update your details in My Account. You can also' : 'You can'} ask us for a copy of your information, ask us to correct or delete it, or withdraw consent for the newsletter: ${reach(c)}. We reply within 30 days.`,
         ],
       },
       {
@@ -94,9 +100,11 @@ export const POLICIES = {
       `These terms apply when you use this website or buy from the Symmetry shop. The website is run by ${who(c)}${c.cin ? ` (CIN ${c.cin})` : ''}${c.registeredOffice ? `, registered office ${c.registeredOffice}` : ''}. By using the website or placing an order you agree to these terms.`,
     sections: [
       {
-        heading: 'Your account',
+        heading: SHOP_SIGN_IN ? 'Your account' : 'Your details',
         body: () => [
-          'You need an account to add items to your cart and to order. Give us correct details and keep your password and sign-in codes to yourself; you are responsible for orders placed from your account. You must be at least 18 years old to order.',
+          SHOP_SIGN_IN
+            ? 'You need an account to add items to your cart and to order. Give us correct details and keep your password and sign-in codes to yourself; you are responsible for orders placed from your account. You must be at least 18 years old to order.'
+            : 'Give us correct contact and delivery details when you order, so we can confirm and deliver it. You must be at least 18 years old to order.',
         ],
       },
       {
@@ -234,7 +242,7 @@ export const POLICIES = {
           'Made-to-order furniture is ready in the lead time shown on its product page, usually 4 to 6 weeks from order confirmation.',
           'Pieces in stock, decorative accessories and lighting are usually dispatched within 3 to 7 working days.',
           'Transit after dispatch: 2 to 5 days within Hyderabad and Telangana, and 5 to 10 days for the rest of India.',
-          'We confirm the expected delivery date with you by email and phone and arrange a delivery slot that suits you. You can follow the order status in My Account.',
+          `We confirm the expected delivery date with you by email and phone and arrange a delivery slot that suits you. ${SHOP_SIGN_IN ? 'You can follow the order status in My Account.' : 'We email you when it is shipped and when it is out for delivery.'}`,
         ],
       },
       {

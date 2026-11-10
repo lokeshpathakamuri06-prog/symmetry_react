@@ -5,12 +5,13 @@ _Last updated: 2026-10-10._ Server: Ubuntu 24.04, IP `169.58.13.62`. Docker is i
 ## Addresses
 | What | URL |
 |---|---|
-| Website | https://169-58-13-62.sslip.io |
-| Admin | https://169-58-13-62.sslip.io/admin/login |
-| API health | https://169-58-13-62.sslip.io/api/health |
-| Old addresses | `http://169.58.13.62` and `http://169.58.13.62:8080` redirect to the HTTPS site |
+| Website | https://symmetrysolutions.in and https://symmetryinteriors.in (same site, no redirect between them; **canonical / SEO = symmetryinteriors.in** since 2026-11-10) |
+| Admin | https://symmetrysolutions.in/admin/login |
+| API health | https://symmetrysolutions.in/api/health |
+| Redirect to the domain | `www.symmetryinteriors.in` → symmetryinteriors.in; `www.symmetrysolutions.in`, `169-58-13-62.sslip.io` (the address used before the domain), `http://169.58.13.62`, `:8080` |
+| Preview | https://preview.169-58-13-62.sslip.io (unchanged) |
 
-`169-58-13-62.sslip.io` is a free hostname that points to the server IP, so HTTPS works without a domain. When a domain is bought, change the hostname in `symmetry_react/Caddyfile` (2 places) and `PUBLIC_ORIGIN` in the backend `.env`.
+**Domain** (since 2026-11-02): `symmetrysolutions.in`, registered at GoDaddy, which also runs its DNS. Records: `@` A `169.58.13.62` and `www` A `169.58.13.62`, nothing else for those names (GoDaddy's "Forwarding" adds its own A records, `15.197.225.128` / `3.33.251.168`; keep it off). To change the domain: the hostname in `symmetry_react/Caddyfile` (site block and redirect targets), `PUBLIC_ORIGIN` in the backend `.env`, then rebuild both containers.
 
 ## What's running
 | Service | Where it's defined | Listens on |
@@ -38,12 +39,12 @@ Migrations are **never** run automatically on container start.
 1. Backend: `.venv/bin/alembic upgrade head` (migration **0006**: `orders.payment_status`, `razorpay_order_id`, `razorpay_payment_id`, `paid_at`; additive, existing orders become `unpaid`), then `docker compose up -d --build`. Check `/api/health` shows `"migration":"0006"`.
 2. Deploy the frontend. Until Razorpay keys are set, online methods place the order as **unpaid** and checkout tells the shopper a payment link will follow; Cash on Delivery works.
 3. Turn on online payment: in the Razorpay dashboard (KYC done) create API keys, then add to `symmetry_backend/.env`: `RAZORPAY_KEY_ID=rzp_live_…`, `RAZORPAY_KEY_SECRET=…` (use `rzp_test_…` keys first to try it), and rebuild the API. Never put the secret in the frontend or docs.
-4. Webhook (marks orders paid even if the shopper closes the page): Razorpay dashboard → Webhooks → URL `https://<host>/api/public/payments/razorpay-webhook`, events `payment.captured`, `order.paid`, `payment.failed`, a secret → `RAZORPAY_WEBHOOK_SECRET=…` in `.env`.
+4. Webhook (marks orders paid even if the shopper closes the page): Razorpay dashboard → Webhooks → URL `https://symmetrysolutions.in/api/public/payments/razorpay-webhook`, events `payment.captured`, `order.paid`, `payment.failed`, a secret → `RAZORPAY_WEBHOOK_SECRET=…` in `.env`.
 5. Optional: `COD_ENABLED=false` turns Cash on Delivery off; `COD_MAX_TOTAL=200000` limits it to orders up to ₹2,00,000 (incl. GST).
 
 **Careers form with file uploads (2026-10-17, deployed 2026-10-18).** Deploy in this order:
 1. Backend: `.venv/bin/pip install -e .` (adds `python-multipart`), then `.venv/bin/alembic upgrade head` (migration **0005**: file and consent columns, additive), then `docker compose up -d --build`. This creates the `application_files` Docker volume, mounted at `/data/uploads`.
-2. Check: `curl -s https://169-58-13-62.sslip.io/api/health` shows `"migration":"0005"`.
+2. Check: `curl -s https://symmetrysolutions.in/api/health` shows `"migration":"0005"`.
 3. Then deploy the frontend. The old JSON endpoint `/api/public/applications` still works, so the order only matters for the new page.
 4. Fill in Admin → Page Content → Company & Contact → *Careers page* (careers email, HR phone), then Publish.
 
@@ -111,6 +112,7 @@ You can also use your DB tool's built-in SSH Tunnel option instead: SSH `root@16
 
 | Task (run in `/root/dev/symmetry_backend`) | Command |
 |---|---|
+| Choose a new password (typed hidden, 12+ characters, signs out all devices) | `.venv/bin/python -m app.cli set-password --email admin@symmetryinteriors.com` |
 | Forgot password: new one, printed once, signs out all devices | `.venv/bin/python -m app.cli reset-password --email admin@symmetryinteriors.com` |
 | Sign an admin out everywhere (lost laptop) | `.venv/bin/python -m app.cli revoke-sessions --email …` |
 | Add an editor | `.venv/bin/python -m app.cli create-admin --email … --role editor --full-name "…"` |
@@ -193,7 +195,7 @@ Set up 2026-10-18. Scripts are in `symmetry_backend/ops/`; root's crontab runs t
 2. Take a copy of the current state first: `ops/backup.sh` (it is dated today; rename it if today's backup must be kept).
 3. Restore the chosen night (this replaces everything in the live database):
    `pg_restore --clean --if-exists --no-owner --dbname="$(grep '^MIGRATIONS_DATABASE_URL=' .env | cut -d= -f2- | sed 's#+psycopg##')" /root/backups/nightly/symmetry-YYYY-MM-DD.dump`
-4. If the backup is from before a migration, the code and database must match: check `.venv/bin/alembic current`, then `docker compose up -d --build api` and `curl -s https://169-58-13-62.sslip.io/api/health`.
+4. If the backup is from before a migration, the code and database must match: check `.venv/bin/alembic current`, then `docker compose up -d --build api` and `curl -s https://symmetrysolutions.in/api/health`.
 5. Applicant files: `docker run --rm -v symmetry_backend_application_files:/d -v /root/backups/nightly:/b alpine:3.20 sh -c 'cd /d && tar xzf /b/application-files-YYYY-MM-DD.tgz'`.
 6. In the admin, click **Publish** so the website shows the restored content.
 
@@ -211,7 +213,7 @@ The tests run against the separate `symmetry_test` database, never `symmetry`. I
 By hand:
 ```bash
 /root/dev/symmetry_backend/ops/healthcheck.sh && cat /root/backups/monitor/state   # ok / problem
-curl -s https://169-58-13-62.sslip.io/api/health          # {"status":"ok","db":"ok","migration":"0007",...}
-curl -sI https://169-58-13-62.sslip.io/ | head -1          # HTTP/2 200
+curl -s https://symmetrysolutions.in/api/health          # {"status":"ok","db":"ok","migration":"0007",...}
+curl -sI https://symmetrysolutions.in/ | head -1          # HTTP/2 200
 sudo -u postgres psql -d symmetry -Atc "select count(*) from products"   # 20
 ```

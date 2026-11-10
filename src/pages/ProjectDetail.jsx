@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { MapPin, Calendar, Maximize2, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import SeoMeta from '../components/SeoMeta';
 import Breadcrumb from '../components/Breadcrumb';
@@ -9,6 +9,7 @@ import Button from '../components/Button';
 import ContentState from '../components/ContentState';
 import { usePublicContent } from '../context/PublicContentContext';
 import SmartImage from '../components/SmartImage';
+import NotFound from './NotFound';
 
 // Loads published content, then renders the page exactly as before
 export const ProjectDetail = () => {
@@ -22,7 +23,7 @@ const ProjectDetailView = ({ projects }) => {
   const projectIndex = projects.findIndex((p) => p.id === id);
 
   if (projectIndex === -1) {
-    return <Navigate to="/projects" replace />;
+    return <NotFound />;
   }
 
   const project = projects[projectIndex];

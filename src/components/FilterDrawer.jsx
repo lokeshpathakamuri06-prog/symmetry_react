@@ -161,8 +161,7 @@ export const FilterDrawer = ({
                   {[
                     { label: 'Recommended', val: 'featured' },
                     { label: 'Newest First', val: 'newest' },
-                    { label: 'Most Popular', val: 'rating' },
-                    { label: 'Price: Low to High', val: 'price-asc' },
+                      { label: 'Price: Low to High', val: 'price-asc' },
                     { label: 'Price: High to Low', val: 'price-desc' },
                   ].map((option) => (
                     <button

@@ -43,8 +43,6 @@ const config = {
       { key: 'stockQuantity', label: 'Pieces in stock', type: 'number', span: 'half', step: 1, help: 'leave empty to not count; 0 = out of stock' },
       { key: 'stockStatus', label: 'Stock label', type: 'text', span: 'half', placeholder: 'In Stock', help: 'optional custom wording' },
       { key: 'featured', label: 'Featured', type: 'checkbox', span: 'half', checkboxLabel: 'Feature on the shop' },
-      { key: 'rating', label: 'Rating', type: 'number', span: 'half', min: 0, max: 5, step: 0.1 },
-      { key: 'reviewCount', label: 'Review count', type: 'number', span: 'half', step: 1 },
     ] },
     { title: 'Specification', fields: [
       { key: 'dimensions', label: 'Dimensions', type: 'text', placeholder: '280cm W x 110cm D x 74cm H' },

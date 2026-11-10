@@ -2,11 +2,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCustomer } from './CustomerContext';
 import { useProducts } from './PublicContentContext';
+import { DELIVERY_FEE, FREE_DELIVERY_ABOVE, GST_RATE, SHOP_SIGN_IN, isSoldOut } from '../lib/shop';
 
 // The cart belongs to the customer's account (symmetry_backend app/api/account_cart.py), so it is the
 // same on every device. Visitors can browse freely; Add to cart / Buy now asks them to sign in first,
 // remembers the item, and adds it once they are signed in. A cart kept in this browser before sign-in
 // was required is moved into the account on sign-in. The wishlist stays in the browser.
+// With shop sign-in switched off (SHOP_SIGN_IN), the cart is kept in this browser instead and anyone
+// can check out; prices and stock still come from the live catalogue.
 
 const CartContext = createContext();
 
@@ -16,6 +19,7 @@ export const MAX_QTY = 20;
 const EMPTY = Object.freeze([]);
 const LEGACY_CART_KEY = 'symmetry_cart';
 const PENDING_KEY = 'symmetry_pending_add'; // the item a signed-out visitor tried to add
+const GUEST_CART_KEY = 'symmetry_guest_cart';
 
 const readJson = (storage, key, fallback) => {
   try {
@@ -55,10 +59,14 @@ export const CartProvider = ({ children }) => {
 
   // Account cart lines from the API, tagged with whose cart they are (nothing shows for anyone else)
   const [cart, setCart] = useState({ owner: null, items: [], failed: null });
-  const lines = owner && cart.owner === owner ? cart.items : EMPTY;
-  const cartStatus = !owner
-    ? (accountStatus === 'checking' ? 'loading' : 'idle')
-    : cart.owner === owner ? 'ready' : cart.failed === owner ? 'error' : 'loading';
+  // Guest cart (sign-in off): { id, productId, quantity, finish, fabric } like the API's lines
+  const [guestLines, setGuestLines] = useState(() => (SHOP_SIGN_IN ? EMPTY : readJson(localStorage, GUEST_CART_KEY, EMPTY)));
+  const lines = !SHOP_SIGN_IN ? guestLines : owner && cart.owner === owner ? cart.items : EMPTY;
+  const cartStatus = !SHOP_SIGN_IN
+    ? 'ready'
+    : !owner
+      ? (accountStatus === 'checking' ? 'loading' : 'idle')
+      : cart.owner === owner ? 'ready' : cart.failed === owner ? 'error' : 'loading';
   const setLines = useCallback((fn) => setCart((prev) => ({ ...prev, items: fn(prev.items) })), []);
 
   const [wishlist, setWishlist] = useState(() => readJson(localStorage, 'symmetry_wishlist', []));
@@ -71,6 +79,10 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     writeJson(localStorage, 'symmetry_wishlist', wishlist);
   }, [wishlist]);
+
+  useEffect(() => {
+    if (!SHOP_SIGN_IN) writeJson(localStorage, GUEST_CART_KEY, guestLines);
+  }, [guestLines]);
 
   const accept = useCallback((data) => {
     setCart({ owner, items: data?.items || [], failed: null });
@@ -129,6 +141,19 @@ export const CartProvider = ({ children }) => {
    * options: finish, fabric/color, silent (no "Added" notice), buyNow (go to checkout after sign-in)
    */
   const addToCart = useCallback(async (product, quantity = 1, options = {}) => {
+    if (!SHOP_SIGN_IN) {
+      if (isSoldOut(product)) {
+        setLastAdded({ product, quantity, at: Date.now(), error: 'This piece is out of stock.' });
+        return false;
+      }
+      const { finish, fabric } = optionsFor(product, options);
+      const id = [product.id, finish || '', fabric || ''].join('|');
+      setGuestLines((prev) => (prev.some((l) => l.id === id)
+        ? prev.map((l) => (l.id === id ? { ...l, quantity: Math.min(MAX_QTY, l.quantity + quantity) } : l))
+        : [...prev, { id, productId: product.id, quantity: Math.min(MAX_QTY, quantity), finish, fabric }]));
+      if (!options.silent) setLastAdded({ product, quantity, at: Date.now() });
+      return true;
+    }
     if (accountStatus !== 'signedIn') {
       askToSignIn(product, quantity, options);
       return false;
@@ -148,6 +173,10 @@ export const CartProvider = ({ children }) => {
 
   // Changes show at once; the server's answer then replaces them (or the cart reloads on error)
   const change = useCallback((cartKey, quantity) => {
+    if (!SHOP_SIGN_IN) {
+      setGuestLines((prev) => (quantity > 0 ? prev.map((l) => (l.id === cartKey ? { ...l, quantity } : l)) : prev.filter((l) => l.id !== cartKey)));
+      return Promise.resolve();
+    }
     setLines((prev) => (quantity > 0 ? prev.map((l) => (l.id === cartKey ? { ...l, quantity } : l)) : prev.filter((l) => l.id !== cartKey)));
     const call = quantity > 0
       ? request(`/account/cart/${cartKey}`, { method: 'PATCH', body: { quantity } })
@@ -179,8 +208,8 @@ export const CartProvider = ({ children }) => {
     removeFromCart(item.cartKey);
   };
 
-  /** After an order: the server has already emptied the account cart */
-  const clearCart = useCallback(() => setLines(() => []), [setLines]);
+  /** After an order: the server has already emptied the account cart (a guest cart is emptied here) */
+  const clearCart = useCallback(() => (SHOP_SIGN_IN ? setLines(() => []) : setGuestLines([])), [setLines]);
 
   const recordOrder = (orderData) => {
     setLastOrder(orderData);
@@ -197,8 +226,10 @@ export const CartProvider = ({ children }) => {
         const product = byId.get(l.productId) || { id: l.productId, name: '' };
         return {
           ...product,
-          price: l.price, originalPrice: l.originalPrice, availability: l.availability, inStock: l.inStock,
-          stockQuantity: l.stockQuantity, stockStatus: l.stockStatus,
+          // Account lines carry live price and stock from the API; guest lines use the live catalogue
+          price: l.price ?? product.price, originalPrice: l.originalPrice ?? product.originalPrice,
+          availability: l.availability ?? product.availability, inStock: l.inStock ?? product.inStock,
+          stockQuantity: l.stockQuantity ?? product.stockQuantity, stockStatus: l.stockStatus ?? product.stockStatus,
           cartKey: l.id,
           quantity: l.quantity,
           selectedFinish: l.finish || product.defaultFinish || null,
@@ -209,13 +240,13 @@ export const CartProvider = ({ children }) => {
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  // Total at M.R.P. (original price where there is one), for "You save" in the price details
+  // Total at the original price (where there is one), for "You save" in the price details
   const mrpTotal = cartItems.reduce(
     (acc, item) => acc + Math.max(item.originalPrice || 0, item.price) * item.quantity,
     0
   );
-  const tax = Math.round(subtotal * 0.18); // 18% GST standard
-  const shipping = subtotal > 150000 || subtotal === 0 ? 0 : 3500; // Same rule as the API: free above ₹1,50,000
+  const tax = Math.round(subtotal * GST_RATE);
+  const shipping = subtotal > FREE_DELIVERY_ABOVE || subtotal === 0 ? 0 : DELIVERY_FEE;
   const totalAmount = subtotal + tax + shipping;
 
   return (

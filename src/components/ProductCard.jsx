@@ -7,7 +7,6 @@ import { useCart } from '../context/CartContext';
 import { discountOf, isInStock, isSoldOut, fewLeft, stockLabel, formatINR, productPath } from '../lib/shop';
 import AppleCardWrapper from './AppleCardWrapper';
 import SmartImage from './SmartImage';
-import Stars from './shop/Stars';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80';
 
@@ -21,8 +20,8 @@ const badgeOf = (product) => {
 };
 
 /**
- * Product tile for the shop grid and Home: photo, badge, name, category, star rating,
- * stock, price with M.R.P. and discount, Add to Cart and Quick view. The whole photo
+ * Product tile for the shop grid and Home: photo, badge, name, category,
+ * stock, price (before GST) with the original price and discount, Add to Cart and Quick view. The whole photo
  * and the name open the product page.
  */
 export const ProductCard = ({ product, onQuickView, index = 0 }) => {
@@ -104,13 +103,12 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
             {product.categoryName || product.category || product.collection || 'Interiors'}
           </span>
 
-          <Stars rating={product.rating || 0} count={product.reviewCount} className="mt-2 text-[12px] sm:text-[13px]" />
-
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-fg">{formatINR(product.price)}</span>
+            <span className="text-[12px] sm:text-[13px] text-muted">+ GST</span>
             {discount > 0 && (
               <span className="text-[12px] sm:text-[13px] text-subtle">
-                M.R.P. <span className="line-through">{formatINR(product.originalPrice)}</span>
+                <span className="sr-only">Original price </span><span className="line-through">{formatINR(product.originalPrice)}</span>
               </span>
             )}
           </div>

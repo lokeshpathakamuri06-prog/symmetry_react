@@ -109,7 +109,8 @@ export const QuickViewModal = ({ product, onClose }) => {
                   <span className="text-xl sm:text-2xl font-medium text-fg">
                     ₹{product.price.toLocaleString('en-IN')}
                   </span>
-                  {product.originalPrice && (
+                  <span className="text-xs text-muted">+ 18% GST</span>
+                  {product.originalPrice > product.price && (
                     <span className="text-xs text-[#4F6467] line-through">
                       ₹{product.originalPrice.toLocaleString('en-IN')}
                     </span>

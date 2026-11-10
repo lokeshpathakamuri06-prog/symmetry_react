@@ -30,7 +30,7 @@ import { INBOX_CHANGED_EVENT, inboxCounts } from '../../services/adminApi';
 import logoDarkImg from '../../assets/logo-dark.png';
 
 export const AdminSidebar = ({ isOpen, toggleSidebar }) => {
-  const { logoutAdmin } = useAdminAuth();
+  const { logoutAdmin, isOwner } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [counts, setCounts] = useState({});
@@ -57,7 +57,7 @@ export const AdminSidebar = ({ isOpen, toggleSidebar }) => {
       items: [
         { label: 'Orders', path: '/admin/orders', icon: ShoppingBag, count: counts.pendingOrders },
         { label: 'Deliveries', path: '/admin/deliveries', icon: Truck },
-        { label: 'Customers', path: '/admin/customers', icon: Contact },
+        ...(isOwner ? [{ label: 'Customers', path: '/admin/customers', icon: Contact }] : []),
         { label: 'Enquiries', path: '/admin/inquiries', icon: MessageSquare, count: counts.unreadInquiries },
       ],
     },

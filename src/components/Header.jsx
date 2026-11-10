@@ -11,6 +11,7 @@ import ThemeToggle from './ThemeToggle';
 import MobileMenu from './MobileMenu';
 import { services } from '../data/services';
 import { ease, dur } from '../lib/motion';
+import { SHOP_SIGN_IN } from '../lib/shop';
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -149,15 +150,17 @@ export const Header = () => {
               <Link to="/shop" className={`${iconButton} hidden sm:inline-flex`} aria-label="Wishlist" title="Wishlist">
                 <Heart className="w-5 h-5" strokeWidth={1.7} />
               </Link>
-              <Link
-                to={signedIn ? '/account' : '/account/login'}
-                className={`${iconButton} relative`}
-                aria-label={signedIn ? 'My account and orders' : 'Sign in'}
-                title={signedIn ? 'My account' : 'Sign in'}
-              >
-                <User className="w-5 h-5" strokeWidth={1.7} />
-                {signedIn && <span aria-hidden="true" className="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent ring-2 ring-canvas" />}
-              </Link>
+              {SHOP_SIGN_IN && (
+                <Link
+                  to={signedIn ? '/account' : '/account/login'}
+                  className={`${iconButton} relative`}
+                  aria-label={signedIn ? 'My account and orders' : 'Sign in'}
+                  title={signedIn ? 'My account' : 'Sign in'}
+                >
+                  <User className="w-5 h-5" strokeWidth={1.7} />
+                  {signedIn && <span aria-hidden="true" className="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent ring-2 ring-canvas" />}
+                </Link>
+              )}
               <Link to="/cart" className={iconButton} aria-label={`Cart with ${cartCount} items`} title="Cart">
                 <ShoppingBag className="w-5 h-5" strokeWidth={1.7} />
                 <AnimatePresence>

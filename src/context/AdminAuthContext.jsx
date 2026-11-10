@@ -72,6 +72,8 @@ export const AdminAuthProvider = ({ children }) => {
       value={{
         isAdminAuthenticated: Boolean(adminUser),
         adminUser,
+        // Owner-only: deleting and exporting orders, customer details, prices (the API enforces it too)
+        isOwner: adminUser?.role === 'owner',
         loading,
         checkSession,
         loginAdmin,

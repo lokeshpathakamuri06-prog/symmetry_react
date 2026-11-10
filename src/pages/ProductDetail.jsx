@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useParams, Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import {
   Check,
-  Star,
   ShieldCheck,
   Truck,
   ShoppingBag,
@@ -28,7 +27,8 @@ import { useCart } from '../context/CartContext';
 import ContentState from '../components/ContentState';
 import { usePublicContent } from '../context/PublicContentContext';
 import SmartImage from '../components/SmartImage';
-import { isSoldOut, fewLeft, productPath } from '../lib/shop';
+import { isSoldOut, fewLeft, productPath, formatINR, DELIVERY_FEE, FREE_DELIVERY_ABOVE, GST_RATE } from '../lib/shop';
+import NotFound from './NotFound';
 
 // Loads published content, then renders the page exactly as before
 export const ProductDetail = () => {
@@ -70,9 +70,8 @@ const ProductDetailView = ({ products }) => {
     additionalNotes: ''
   });
 
-  // Safe early return if product is not found
   if (!product) {
-    return <Navigate to="/shop" replace />;
+    return <NotFound />;
   }
   if (product.slug && id !== product.slug) {
     return <Navigate to={`${productPath(product)}${search}`} replace />;
@@ -138,7 +137,7 @@ const ProductDetailView = ({ products }) => {
         <Breadcrumb
           items={[
             { label: 'Shop', to: '/shop' },
-            { label: product.category, to: `/shop?category=${encodeURIComponent(product.category)}` },
+            { label: product.categoryName || product.category, to: `/shop?category=${encodeURIComponent(product.category)}` },
             { label: product.name },
           ]}
         />
@@ -247,25 +246,6 @@ const ProductDetailView = ({ products }) => {
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-fg leading-tight mt-2">
                 {product.name}
               </h1>
-
-              {/* Rating & Client Reviews */}
-              <div className="flex items-center gap-2 mt-2.5">
-                <div className="flex text-accent">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-3.5 h-3.5 ${
-                        i < Math.floor(product.rating || 5)
-                          ? 'fill-current'
-                          : 'fill-current opacity-30'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="text-xs text-muted">
-                  {product.rating || 4.9} ({product.reviewCount || 18} client evaluations)
-                </span>
-              </div>
             </div>
 
             {/* Pricing Section */}
@@ -274,7 +254,8 @@ const ProductDetailView = ({ products }) => {
                 <span className="text-3xl font-bold tracking-tight text-fg">
                   ₹{product.price.toLocaleString('en-IN')}
                 </span>
-                {product.originalPrice && (
+                <span className="text-xs font-medium text-muted">+ {Math.round(GST_RATE * 100)}% GST</span>
+                {product.originalPrice > product.price && (
                   <span className="text-base text-[#4F6467] dark:text-muted line-through">
                     ₹{product.originalPrice.toLocaleString('en-IN')}
                   </span>
@@ -288,7 +269,9 @@ const ProductDetailView = ({ products }) => {
               <p className="text-[11px] text-muted mt-2 flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5 text-accent" />
                 <span>
-                  Includes installation and insured delivery across India.
+                  {product.price > FREE_DELIVERY_ABOVE
+                    ? 'Free insured delivery and installation across India.'
+                    : `Delivery and installation ${formatINR(DELIVERY_FEE)}, free on orders above ${formatINR(FREE_DELIVERY_ABOVE)}.`}
                 </span>
               </p>
             </div>

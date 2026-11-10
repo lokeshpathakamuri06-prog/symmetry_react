@@ -7,6 +7,16 @@
 // Readable product address (/shop/aurelia-curved-boucle-sofa); old /shop/<sku> links still work
 export const productPath = (p) => `/shop/${p.slug || p.id}`;
 
+// Same rules as the API (symmetry_backend app/api/public_forms.py): prices exclude GST;
+// delivery and installation are free when the order is above FREE_DELIVERY_ABOVE before GST.
+export const GST_RATE = 0.18;
+
+// Shop sign-in (customer accounts). Off: guests check out with their details and the cart stays in the
+// browser; on: only signed-in customers can buy. Must match CUSTOMER_ACCOUNTS in the API's .env.
+export const SHOP_SIGN_IN = import.meta.env.VITE_CUSTOMER_ACCOUNTS === 'true';
+export const FREE_DELIVERY_ABOVE = 150000;
+export const DELIVERY_FEE = 3500;
+
 export const formatINR = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export const discountOf = (p) =>
@@ -30,7 +40,6 @@ export const SORTS = [
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
   { value: 'newest', label: 'Newest First' },
-  { value: 'rating', label: 'Customer Rating' },
 ];
 
 /** Popularity: rating weighted by how many people rated it */

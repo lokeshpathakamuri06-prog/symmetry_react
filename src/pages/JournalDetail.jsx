@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link, Navigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,6 +18,7 @@ import ContentState from '../components/ContentState';
 import { usePublicContent } from '../context/PublicContentContext';
 import SmartImage from '../components/SmartImage';
 import ScrollProgressBar from '../components/ScrollProgressBar';
+import NotFound from './NotFound';
 
 const XIcon = () => (
   <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -45,7 +46,7 @@ const JournalDetailView = ({ blogs }) => {
   const blogIndex = blogs.findIndex((b) => b.id === id);
 
   if (blogIndex === -1) {
-    return <Navigate to="/journal" replace />;
+    return <NotFound />;
   }
 
   const blog = blogs[blogIndex];
