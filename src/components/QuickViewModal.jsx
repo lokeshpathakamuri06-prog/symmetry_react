@@ -6,6 +6,7 @@ import { useScrollLock } from '../lib/scroll';
 import { useCart } from '../context/CartContext';
 import SmartImage from './SmartImage';
 import { isSoldOut, productPath } from '../lib/shop';
+import { productEnquiryPath } from '../lib/productEnquiry';
 
 export const QuickViewModal = ({ product, onClose }) => {
   const { addToCart } = useCart();
@@ -105,17 +106,13 @@ export const QuickViewModal = ({ product, onClose }) => {
                 <h3 className="text-2xl sm:text-3xl text-fg">
                   {product.name}
                 </h3>
-                <div className="flex items-baseline gap-3">
-                  <span className="text-xl sm:text-2xl font-medium text-fg">
-                    ₹{product.price.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-xs text-muted">+ 18% GST</span>
-                  {product.originalPrice > product.price && (
-                    <span className="text-xs text-[#4F6467] line-through">
-                      ₹{product.originalPrice.toLocaleString('en-IN')}
-                    </span>
-                  )}
-                </div>
+                <Link
+                  to={productEnquiryPath(product)}
+                  onClick={onClose}
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover"
+                >
+                  Enquire Now
+                </Link>
                 <p className="text-xs text-muted leading-relaxed line-clamp-3">
                   {product.description}
                 </p>

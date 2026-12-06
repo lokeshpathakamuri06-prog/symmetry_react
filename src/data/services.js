@@ -10,7 +10,7 @@ import {
 export const services = [
   {
     id: 'interior-design-planning',
-    number: '01',
+    number: '02',
     title: 'Interior Design & Planning',
     subtitle: 'Thoughtful Conceptualization & Spatial Layouts',
     tagline: 'Turning Your Ideas into Clear, Workable Plans',
@@ -37,12 +37,12 @@ export const services = [
   },
   {
     id: 'turnkey-interior-solutions',
-    number: '02',
+    number: '01',
     title: 'Turnkey Interior Solutions',
     subtitle: 'Single-Point Accountability from Concept to Handover',
     tagline: 'One Team from Start to Finish',
     description:
-      'Our single-point turnkey delivery manages your entire project under one roof — civil restructuring, electrical, MEP engineering, ceiling, bespoke millwork, global furniture sourcing, and final white-glove styling.',
+      'From Renders to Reality. We deliver turnkey interiors with the precision, coordination, and finishing standards expected in premium hospitality environments. Our team manages design development, material selection, electrical and plumbing coordination, furniture installation, and final finishing—ensuring a smooth, well-managed journey from planning to handover.',
     image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85',
     detailImage: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
     stats: [

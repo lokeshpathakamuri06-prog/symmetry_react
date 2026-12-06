@@ -17,9 +17,9 @@ export const sourcingCountries = [
     region: 'Milan, Verona & Carrara',
     coordinates: '45.4642° N, 9.1900° E',
     mapCoords: { x: 50.5, y: 31 }, // % on stylized map
-    tagline: 'Marble Straight from the Quarry & Fine Italian Leather',
+    tagline: 'Timeless Italian Furniture, Natural Marble & Architectural Lighting',
     description:
-      'Our twenty-five-year direct alliance with century-old quarries in Verona and Carrara gives Symmetry clients direct access to the vein face before extraction. In the Brianza district north of Milan, multi-generational furniture ateliers tailor bespoke full-grain aniline and saddle hides, hand-stretched over precision steel frames.',
+      'Italy represents the pinnacle of refined design, material excellence, and timeless craftsmanship. From the legendary marble quarries of Carrara to Italy’s renowned furniture ateliers, we curate exceptional pieces that bring together Italian artistry, contemporary sophistication, and enduring luxury.',
     largeImage: 'https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=1600&q=85',
     galleryImages: [
       {
@@ -36,11 +36,11 @@ export const sourcingCountries = [
       },
     ],
     productsSourced: [
-      'Bookmatched Roman Travertine & Calacatta Borghini Slabs',
-      'Full-Grain Tuscan Saddle Leather Armchairs & Daybeds',
-      'Hand-Blown Murano Venetian Glass Chandeliers',
-      'Brianza High-Precision Minimalist Dining Tables',
-      'Antiqued Italian Bronze & Brass Architectural Hardware',
+      'Luxury Italian Sofas, Sculptural Lounge Chairs & Bespoke Upholstered Furniture',
+      'Premium Natural Marble, Travertine & Onyx Slabs (Carrara, Calacatta & Beyond)',
+      'Designer Dining Tables, Coffee Tables, Consoles & Sculptural Furniture',
+      'Architectural Chandeliers, Designer Pendant Lights & Contemporary Lighting Fixtures',
+      'Luxury Bedroom Furniture, Handcrafted Décor & Exclusive Interior Accessories',
     ],
     craftsmanshipHighlights: [
       'Hand-selected marble blocks inspected at the quarry wire before slicing',
@@ -60,9 +60,9 @@ export const sourcingCountries = [
     region: 'Foshan & Greater Bay Area',
     coordinates: '23.0215° N, 113.1214° E',
     mapCoords: { x: 79, y: 44 },
-    tagline: 'Precision CNC Joinery & Bronze Metalwork',
+    tagline: 'Contemporary Furniture, Custom Manufacturing & Innovative Interior Solutions',
     description:
-      'Foshan and Shenzhen stand at the global apex of computerized architectural engineering. Symmetry partners with aerospace-grade metal fabricators and curved glass foundries capable of executing sub-millimeter tolerances on large-scale architectural doors, titanium PVD finishes, and curved structural acoustic partitions.',
+      'China is a global destination for contemporary furniture, advanced manufacturing, and limitless customization. We collaborate with established manufacturers and specialist suppliers to curate versatile furniture, refined finishes, architectural hardware, and decorative elements. From statement furniture pieces to bespoke interior solutions, our collections combine modern aesthetics, functionality, and exceptional design flexibility.',
     largeImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=85',
     galleryImages: [
       {
@@ -79,11 +79,11 @@ export const sourcingCountries = [
       },
     ],
     productsSourced: [
-      'Custom Extruded Architectural Bronze & Gunmetal Envelopes',
-      'Ultra-Clear Low-Iron Curved Acoustic Double Glazing',
-      'Titanium PVD Coated Stainless Steel Facades & Partitions',
-      'Heavy-Duty Concealed Magnetic Pivot Portals & Tracks',
-      '5-Axis CNC Milled Metal Furniture Bases & Credenzas',
+      'Contemporary Sofas, Sectionals, Accent Chairs & Luxury Upholstered Furniture',
+      'Designer Dining Tables, Coffee Tables, Consoles & Bedroom Furniture',
+      'Custom-Made Wardrobes, Kitchen Cabinets & Modular Storage Systems',
+      'Decorative Lighting, Chandeliers, Architectural Hardware & Fittings',
+      'Premium Interior Décor, Sculptures, Wall Panels & Customized Furniture Solutions',
     ],
     craftsmanshipHighlights: [
       'Sub-millimeter CNC tolerances (±0.3mm) across extruded profiles',
@@ -189,30 +189,30 @@ export const sourcingCountries = [
     region: 'Gianyar & Ubud',
     coordinates: '8.5069° S, 115.2625° E',
     mapCoords: { x: 81.5, y: 64 },
-    tagline: 'Volcanic Stone, Teak Roots & Natural Sculptures',
+    tagline: 'Hand-Carved Stone, Artisanal Furniture & Organic Sculptural Décor',
     description:
-      'Nestled in the volcanic hills of Gianyar and Ubud, Balinese stonecutters carve monolithic volcanic basalt and river boulders into sculptural washbasins and soaking tubs. We source reclaimed century-old teak root formations and hand-troweled lime plaster urns that introduce raw natural soul into contemporary minimalist architecture.',
-    largeImage: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1600&q=85',
+      'Bali is celebrated for its rich artistic heritage, natural materials, and generations of skilled craftsmanship. From traditional stone-carving villages to independent artisan workshops, the island offers a distinctive collection of handcrafted furniture, sculptural objects, and organic decorative elements. We work with skilled local artisans to source intricately carved stone sculptures, natural stone furniture, handcrafted wooden pieces, and statement décor inspired by Bali’s tropical landscapes and cultural traditions. Each creation brings together raw textures, organic forms, and authentic craftsmanship, adding a sense of warmth, character, and understated luxury to contemporary spaces.',
+    largeImage: '/images/projects/bali1.webp',
     galleryImages: [
       {
-        url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1600&q=85',
-        caption: 'Ubud Volcanic Terraces & Master Stonecutting Enclaves',
+        url: '/images/projects/bali1.webp',
+        caption: 'Hand-Carved Balinese Stone Sculptures',
       },
       {
-        url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
-        caption: 'Hand-Carved Volcanic Basalt Monolithic Soaking Tub',
+        url: '/images/projects/bali2.png',
+        caption: 'Bespoke Lounge Chair in a Tropical Courtyard',
       },
       {
-        url: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=800&q=80',
-        caption: 'Sculptural Reclaimed Century-Old Teak Root Masterpiece',
+        url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80',
+        caption: 'Balinese Stone Craft & Tropical Atelier',
       },
     ],
     productsSourced: [
-      'Monolithic Volcanic Basalt Bathtubs & Riverstone Sinks',
-      'Sculptural Reclaimed Teak Root Coffee & Console Tables',
-      'Hand-Chiseled Andesite Stone Water Features & Stepping Pavers',
-      'Biophilic Timber Wall Sculptures & Organic Room Dividers',
-      'Hand-Troweled Natural Volcanic Ash & Lime Plaster Vessels',
+      'Hand-Carved Natural Stone Sculptures, Statues & Architectural Artifacts',
+      'Carved Stone Basins, Bathtubs, Consoles & Statement Furniture',
+      'Handcrafted Solid Wood Furniture, Dining Tables & Organic Seating',
+      'Artisanal Outdoor Furniture, Natural Rattan & Tropical Lounge Pieces',
+      'Sculptural Planters, Decorative Urns, Stone Vases & Handcrafted Accessories',
     ],
     craftsmanshipHighlights: [
       'Single-boulder stone carving preserving the raw natural volcanic exterior skin',
@@ -228,7 +228,6 @@ export const sourcingCountries = [
 // Sourcing Process (The 5 exact steps requested)
 export const sourcingProcess = [
   {
-    step: '01',
     name: 'Discover',
     tagline: 'Choosing the Right Materials',
     desc: 'Translating design intent into precise engineering drawings, tactile moodboards, and material specifications calibrated to client lifestyle and climate.',
@@ -236,7 +235,6 @@ export const sourcingProcess = [
     icon: Compass,
   },
   {
-    step: '02',
     name: 'Select',
     tagline: 'Visiting Quarries & Workshops',
     desc: 'Our sourcing directors travel to Verona quarries, Brianza workshops, and Balinese stone ateliers to hand-inspect raw blocks and commission custom prototypes.',
@@ -244,7 +242,6 @@ export const sourcingProcess = [
     icon: Gem,
   },
   {
-    step: '03',
     name: 'Quality Check',
     tagline: 'Quality Checks Before Shipping',
     desc: 'Conducting non-destructive ultrasound stone testing, timber moisture verification (8–10% EMC), and laser alignment audits before crating at the origin atelier.',
@@ -252,7 +249,6 @@ export const sourcingProcess = [
     icon: ShieldCheck,
   },
   {
-    step: '04',
     name: 'Logistics',
     tagline: 'Sealed Climate-Controlled Freight & Customs Clearance',
     desc: 'Delicate veneers and stones travel in moisture-stabilized sea containers with GPS tracking and shock and temperature sensors. Licensed expeditors manage port clearance.',
@@ -260,7 +256,6 @@ export const sourcingProcess = [
     icon: Truck,
   },
   {
-    step: '05',
     name: 'Delivery',
     tagline: 'White-Glove Placement & Archival Handover',
     desc: 'Our white-glove logistics squad unpacks, structurally anchors, and cleans every piece in your home, presenting an archival provenance passport for your collection.',

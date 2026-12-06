@@ -2,8 +2,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { m, useInView } from 'framer-motion';
 import Button from './Button';
+import SmartImage from '../SmartImage';
+import { useSiteText } from '../../context/PublicContentContext';
+
+const DEFAULT_SOURCING_IMAGES = [
+  'https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80',
+];
 
 export const CoverflowSourcing = () => {
+  const homeText = useSiteText('home');
+  const sourcingImages = DEFAULT_SOURCING_IMAGES.map((fallback, index) => homeText[`sourcingImage${String(index + 1).padStart(2, '0')}`] || fallback);
+
   // 5 Curated Global Sourcing Hubs: Italy, China, Malaysia, Vietnam, Bali
   const items = [
     {
@@ -13,7 +26,7 @@ export const CoverflowSourcing = () => {
       region: 'Milan, Brianza & Verona',
       title: 'Carrara Marble & Haute Ateliers',
       subtitle: 'Direct quarry blocks, bookmatched travertine & generational leather tailoring.',
-      image: 'https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=1200&q=80',
+      image: sourcingImages[0],
       link: '/sourcing',
       coords: '45.4642° N, 9.1900° E',
       curations: ['Bookmatched Travertine', 'Saddle Leather', 'Murano Glass'],
@@ -25,7 +38,7 @@ export const CoverflowSourcing = () => {
       region: 'Foshan & Greater Bay Area',
       title: 'Precision 5-Axis CNC Joinery',
       subtitle: 'State-of-the-art extruded architectural bronzes & acoustic structural millwork.',
-      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+      image: sourcingImages[1],
       link: '/sourcing',
       coords: '23.0215° N, 113.1214° E',
       curations: ['Anodized Metals', 'Acoustic Glazing', 'Precision Hardware'],
@@ -37,7 +50,7 @@ export const CoverflowSourcing = () => {
       region: 'Selangor & Penang',
       title: 'FSC Plantation Teak & Hardwoods',
       subtitle: 'Vacuum kiln-dried hardwoods seasoned to withstand high subtropical humidity.',
-      image: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1200&q=80',
+      image: sourcingImages[2],
       link: '/sourcing',
       coords: '3.0738° N, 101.5183° E',
       curations: ['Engineered Solid Teak', 'Marine Joinery', 'Balau Woodwork'],
@@ -49,7 +62,7 @@ export const CoverflowSourcing = () => {
       region: 'Binh Duong & Da Nang',
       title: 'Handcrafted Cane & Ceramic Stoneware',
       subtitle: 'Generational weavers crafting organic weaves, cane panels & sculptural planters.',
-      image: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80',
+      image: sourcingImages[3],
       link: '/sourcing',
       coords: '11.0168° N, 106.6663° E',
       curations: ['Hand-Woven Cane', 'Ceramic Vessels', 'Natural Cordage'],
@@ -61,7 +74,7 @@ export const CoverflowSourcing = () => {
       region: 'Gianyar & Ubud',
       title: 'Volcanic Basalt & Root Sculptures',
       subtitle: 'Monolithic riverstone basins and raw organic timber root statement artifacts.',
-      image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80',
+      image: sourcingImages[4],
       link: '/sourcing',
       coords: '8.5069° S, 115.2625° E',
       curations: ['Basalt Basins', 'Teak Root Carvings', 'Tactile Urns'],
@@ -105,13 +118,13 @@ export const CoverflowSourcing = () => {
         {/* Center Heading & Narrative */}
         <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
           <span className="text-xs sm:text-sm uppercase tracking-[0.15em] text-[#36656B] dark:text-[#BCA575] font-semibold block mb-2.5">
-            Global Procurement Network
+            {homeText.sourcingKicker || 'Global Procurement Network'}
           </span>
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-[#131E20] dark:text-[#F5F1E8] tracking-tight leading-tight">
-            Sourced Directly from the Makers
+            {homeText.sourcingTitle || 'The World Is Our Showroom'}
           </h2>
           <p className="mt-3 text-base sm:text-lg md:text-xl text-[#4F6467] dark:text-[#AEB7BE] font-light leading-relaxed max-w-xl mx-auto">
-            We eliminate trading intermediaries by forging direct agreements with quarries, foundries, and artisans across five key international regions.
+            {homeText.sourcingSubtitle || 'We eliminate trading intermediaries by forging direct agreements with quarries, foundries, and artisans across five key international regions.'}
           </p>
         </div>
 
@@ -182,9 +195,10 @@ export const CoverflowSourcing = () => {
                   }`}
                 >
                   {/* Card Image */}
-                  <img loading="lazy" decoding="async"
+                  <SmartImage
                     src={item.image}
                     alt={item.country}
+                    sizes="(min-width: 768px) 400px, (min-width: 640px) 350px, 290px"
                     className="w-full h-full object-cover pointer-events-none"
                   />
 

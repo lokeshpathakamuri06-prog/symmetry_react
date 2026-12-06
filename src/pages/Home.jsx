@@ -12,8 +12,7 @@ import {
 } from 'lucide-react';
 import SeoMeta from '../components/SeoMeta';
 import { SEO_DEFAULTS } from '../lib/seoDefaults';
-import { scrollToTarget } from '../lib/scroll';
-import Hero from '../components/Hero';
+import ScrollAnimation from '../components/ScrollAnimation';
 import SectionHeading from '../components/classic/SectionHeading';
 import Button from '../components/classic/Button';
 import ProductCard from '../components/classic/ProductCard';
@@ -21,16 +20,16 @@ import BlogCard from '../components/classic/BlogCard';
 import QuickViewModal from '../components/QuickViewModal';
 import TestimonialCarousel from '../components/classic/TestimonialCarousel';
 import InstagramMosaic from '../components/classic/InstagramMosaic';
+import FinalCta from '../components/classic/FinalCta';
 import CoverflowCollections from '../components/classic/CoverflowCollections';
 import CoverflowSourcing from '../components/classic/CoverflowSourcing';
-import CategoryCircleMarquee from '../components/classic/CategoryCircleMarquee';
-import FinalCta from '../components/classic/FinalCta';
+import ShopByCategory from '../components/ShopByCategory';
 import DynamicScrollShowcase from '../components/classic/DynamicScrollShowcase';
 import AppleCardWrapper from '../components/classic/AppleCardWrapper';
+import PageCards from '../components/PageCards';
 import ContentState from '../components/ContentState';
 import { usePublicContent, useSiteText } from '../context/PublicContentContext';
 import SmartImage from '../components/SmartImage';
-import { heroImage } from '../lib/staticImages';
 
 // The six "Why Symmetry" points
 const WHY_ITEMS = [
@@ -95,6 +94,17 @@ export const Home = () => {
 
 const HomeView = ({ products, projects, blogs }) => {
   const text = useSiteText('home');
+  const whyItems = WHY_ITEMS.map((item, index) => {
+    const number = index + 1;
+    return {
+      ...item,
+      kicker: text[`why${number}Kicker`] || item.kicker,
+      title: text[`why${number}Title`] || item.title,
+      desc: text[`why${number}Desc`] || item.desc,
+      highlight: text[`why${number}Highlight`] || item.highlight,
+      benchmark: text[`why${number}Benchmark`] || item.benchmark,
+    };
+  });
   // Quick View State
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
@@ -116,26 +126,14 @@ const HomeView = ({ products, projects, blogs }) => {
     <div className="space-y-8 sm:space-y-12 overflow-x-clip">
       <SeoMeta page="home" title={SEO_DEFAULTS.home.title} description={SEO_DEFAULTS.home.description} />
 
+      <ScrollAnimation />
+
       {/* =========================================================================
-          SECTION 1: HERO
-          Full viewport, parallax, image scale, text fade-up, scroll indicator
+          SECTION 1: PAGE CARDS (BELOW HERO)
+          Compact text-first card grid — one card per site page.
+          4-column desktop / 2-column tablet / 1-column mobile.
       ========================================================================= */}
-      <Hero
-        eyebrow="Symmetry Interiors"
-        title={text.heroTitle}
-        accent={text.heroTitleHighlight}
-        subtitle={text.heroSubtitle}
-        actions={
-          <>
-            <button type="button" onClick={() => scrollToTarget('#projects-section')} className="btn-light cursor-pointer">
-              {text.heroPrimaryCta}
-            </button>
-            <button type="button" onClick={() => scrollToTarget('#about-section')} className="btn-glass cursor-pointer">
-              {text.heroSecondaryCta}
-            </button>
-          </>
-        }
-      />
+      <PageCards />
 
       {/* =========================================================================
           SECTION 2: ABOUT
@@ -154,8 +152,9 @@ const HomeView = ({ products, projects, blogs }) => {
             className="lg:col-span-6 relative"
           >
             <div className="aspect-[16/10] rounded-3xl overflow-hidden bg-[#E5ECEC] dark:bg-[#132838] shadow-luxury">
-              <img
-                {...heroImage('/images/home/home-about.jpeg', '(min-width: 1024px) 50vw, 100vw')}
+              <SmartImage
+                src={text.aboutImage || '/images/home/home-about.jpeg'}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt="Architectural space planning and interior design"
                 loading="lazy"
                 className="w-full h-full object-cover"
@@ -164,7 +163,7 @@ const HomeView = ({ products, projects, blogs }) => {
             {/* Floating Architectural Badge */}
             <div className="absolute -bottom-6 -right-6 p-6 rounded-2xl bg-white dark:bg-[#0D1C29] shadow-apple dark:shadow-apple-dark hidden sm:block max-w-[240px]">
               <span className="text-xs uppercase tracking-[0.15em] text-[#36656B] dark:text-[#BCA575] font-semibold block mb-1.5">
-                Heritage &bull; Excellence
+                {text.aboutBadgeKicker || 'Heritage • Excellence'}
               </span>
               <p className="text-xl text-[#131E20] dark:text-[#F5F1E8] font-medium leading-tight">
                 25,000 sq.ft. Own Workshop
@@ -198,7 +197,7 @@ const HomeView = ({ products, projects, blogs }) => {
 
             <div className="pt-4 flex items-center gap-6">
               <Button to="/about" variant="primary" size="lg" showArrow>
-                Discover Our Story
+                {text.aboutCtaLabel || 'Discover Our Story'}
               </Button>
               <div className="hidden sm:block pl-6 text-sm text-[#4F6467] dark:text-[#AEB7BE]">
                 <strong className="text-[#131E20] dark:text-[#F5F1E8] block text-base font-medium">
@@ -218,24 +217,7 @@ const HomeView = ({ products, projects, blogs }) => {
       <CoverflowCollections />
 
 
-      {/* =========================================================================
-          SECTION 4: SHOP BY CATEGORY (CIRCULAR IMAGES & SLOW SCROLLING MARQUEE)
-          Luxury Sofas, Lounge Chairs, Dining Furniture, Bedroom Furniture,
-          Coffee Tables, Lighting, Rugs, Decorative Accessories
-      ========================================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
-          <SectionHeading
-            eyebrow="Furniture &amp; Objects"
-            title={text.categoriesTitle}
-            subtitle={text.categoriesSubtitle}
-            align="center"
-          />
-        </div>
-
-        <CategoryCircleMarquee />
-      </section>
-
+      <ShopByCategory />
 
       {/* =========================================================================
           SECTION 5: FEATURED PRODUCTS
@@ -249,7 +231,7 @@ const HomeView = ({ products, projects, blogs }) => {
             subtitle={text.productsSubtitle}
           />
           <Button to="/shop" variant="secondary" size="md" showArrow className="self-start sm:self-auto">
-            Explore All {products.length} Pieces
+            {text.productsCta || `Explore All ${products.length} Pieces`}
           </Button>
         </div>
 
@@ -274,7 +256,7 @@ const HomeView = ({ products, projects, blogs }) => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-6 sm:mb-8 gap-4 lg:gap-6">
           <SectionHeading
             eyebrow="Featured Projects"
-            title={text.projectsTitle}
+            title="Spaces we have brought to Life"
             titleClassName="text-3xl sm:text-4xl lg:text-[2.1rem] xl:text-[2.65rem] 2xl:text-5xl font-bold tracking-tight leading-[1.15] text-[#131E20] dark:text-[#F5F1E8] whitespace-normal lg:whitespace-nowrap"
             subtitle={text.projectsSubtitle}
           />
@@ -398,7 +380,7 @@ const HomeView = ({ products, projects, blogs }) => {
 
         <div className="text-center mt-8">
           <Button to="/projects" variant="outline" size="md" showArrow>
-            View Complete Architectural Portfolio
+            {text.projectsCta || 'View Complete Architectural Portfolio'}
           </Button>
         </div>
       </section>
@@ -428,7 +410,7 @@ const HomeView = ({ products, projects, blogs }) => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
           <SectionHeading
-            eyebrow="The Symmetry Distinction"
+            eyebrow={text.whyEyebrow || 'The Symmetry Distinction'}
             title={text.whyTitle}
             subtitle={text.whySubtitle}
             align="center"
@@ -437,7 +419,7 @@ const HomeView = ({ products, projects, blogs }) => {
 
         {/* Apple-style Bento 6-Card Grid (3 cols desktop, 2 cols tablet, 1 col mobile) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {WHY_ITEMS.map((item, idx) => {
+          {whyItems.map((item, idx) => {
             const Icon = item.icon;
             return (
               <m.div
@@ -448,11 +430,14 @@ const HomeView = ({ products, projects, blogs }) => {
                 transition={{ duration: 0.5, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
                 className="h-full"
               >
-                <AppleCardWrapper className="group relative p-8 sm:p-9 rounded-[32px] bg-white dark:bg-[#0D1C29] flex flex-col justify-between h-full">
-                  <div>
+                <AppleCardWrapper
+                  shadowVariant="elevated"
+                  className="group relative p-7 sm:p-8 rounded-[30px] bg-white dark:bg-[#0D1C29] flex flex-col h-full border border-white/80 dark:border-white/[0.06]"
+                >
+                  <div className="flex flex-1 flex-col">
                     {/* Top Header Row: Apple-like Squircle Icon & Kicker Badge */}
                     <div className="flex items-center justify-between mb-6">
-                      <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#F4F7F6] dark:bg-[#132838] flex items-center justify-center text-[#36656B] dark:text-[#BCA575] shadow-sm group-hover:scale-110 transition-all duration-300">
+                      <div className="w-14 h-14 rounded-2xl bg-[#F4F7F6] dark:bg-[#132838] flex items-center justify-center text-[#36656B] dark:text-[#BCA575] shadow-sm group-hover:scale-105 transition-all duration-300">
                         <Icon className="w-6 h-6" />
                       </div>
 
@@ -462,7 +447,7 @@ const HomeView = ({ products, projects, blogs }) => {
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-xl sm:text-2xl font-medium text-[#131E20] dark:text-[#F5F1E8] leading-snug group-hover:text-[#36656B] dark:group-hover:text-[#BCA575] transition-colors">
+                    <h3 className="min-h-[3.5rem] text-xl sm:text-2xl font-medium text-[#131E20] dark:text-[#F5F1E8] leading-snug group-hover:text-[#36656B] dark:group-hover:text-[#BCA575] transition-colors">
                       {item.title}
                     </h3>
 
@@ -473,13 +458,13 @@ const HomeView = ({ products, projects, blogs }) => {
                   </div>
 
                   {/* Bottom Apple-style Stat */}
-                  <div className="pt-6 mt-6 flex items-center justify-between">
-                    <span className="text-xs sm:text-sm font-medium text-[#131E20] dark:text-[#F5F1E8] flex items-center gap-1.5">
+                  <div className="pt-5 mt-6 border-t border-[#D1DCDE]/60 dark:border-[#1E3447] grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+                    <span className="text-xs sm:text-sm font-medium text-[#131E20] dark:text-[#F5F1E8] flex items-start gap-2 leading-snug">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#36656B]" />
                       {item.highlight}
                     </span>
 
-                    <span className="text-xs uppercase tracking-[0.15em] text-[#4F6467] dark:text-[#AEB7BE] font-light">
+                    <span className="text-[10px] uppercase tracking-[0.13em] text-[#4F6467] dark:text-[#AEB7BE] font-medium whitespace-nowrap">
                       {item.benchmark}
                     </span>
                   </div>
@@ -494,17 +479,20 @@ const HomeView = ({ products, projects, blogs }) => {
           SECTION 9: TESTIMONIALS
           Animated testimonial carousel
       ========================================================================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
-          <SectionHeading
-            eyebrow="Client Endorsements"
-            title={text.testimonialsTitle}
-            subtitle={text.testimonialsSubtitle}
-            align="center"
-          />
+      <section className="relative -mx-4 overflow-hidden bg-[#F1F4F3] px-4 py-14 dark:bg-[#0A1720] sm:-mx-6 sm:px-6 sm:py-20 lg:-mx-8 lg:px-8 lg:py-24">
+        <div className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full border border-[#36656B]/10 dark:border-[#BCA575]/10" />
+        <div className="relative mx-auto max-w-7xl">
+          <div className="mb-8 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading
+              eyebrow="Client Endorsements"
+              title={text.testimonialsTitle}
+              subtitle={text.testimonialsSubtitle}
+              className="max-w-3xl"
+            />
+            <p className="hidden pb-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#597074] dark:text-[#BCA575] lg:block">Considered spaces. Lasting impressions.</p>
+          </div>
+          <TestimonialCarousel />
         </div>
-
-        <TestimonialCarousel />
       </section>
 
       {/* =========================================================================
@@ -518,7 +506,7 @@ const HomeView = ({ products, projects, blogs }) => {
             subtitle={text.journalSubtitle}
           />
           <Button to="/journal" variant="secondary" size="md" showArrow className="self-start sm:self-auto">
-            View All Articles
+            {text.journalCta || 'View All Articles'}
           </Button>
         </div>
 
@@ -536,10 +524,14 @@ const HomeView = ({ products, projects, blogs }) => {
         <InstagramMosaic />
       </section>
 
-      {/* =========================================================================
-          SECTION 12: ARCHITECTURAL COMMISSION CTA
-      ========================================================================= */}
-      <FinalCta />
+      <FinalCta
+        eyebrow={text.finalCtaEyebrow}
+        title={text.finalCtaTitle}
+        description={text.finalCtaDescription}
+        primaryLabel={text.finalCtaPrimary}
+        secondaryLabel={text.finalCtaSecondary}
+        note={text.finalCtaNote}
+      />
 
       {/* Quick View Modal Overlay (Activated when Eye icon clicked in ProductCard) */}
       <QuickViewModal

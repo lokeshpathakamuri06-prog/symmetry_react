@@ -23,7 +23,8 @@ import {
   PanelTop,
   Truck,
   Boxes,
-  Contact
+  Contact,
+  Monitor
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { INBOX_CHANGED_EVENT, inboxCounts } from '../../services/adminApi';
@@ -73,6 +74,7 @@ export const AdminSidebar = ({ isOpen, toggleSidebar }) => {
     {
       title: 'Website',
       items: [
+        { label: 'Visual Editor', path: '/admin/editor', icon: Monitor },
         { label: 'Home Banners', path: '/admin/banners', icon: Sliders },
         { label: 'Page Banners', path: '/admin/page-banners', icon: PanelTop },
         { label: 'Page Content', path: '/admin/content', icon: FileText },

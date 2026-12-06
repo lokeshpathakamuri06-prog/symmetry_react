@@ -6,6 +6,7 @@ import { useCart } from '../../context/CartContext';
 import AppleCardWrapper from './AppleCardWrapper';
 import SmartImage from '../SmartImage';
 import { productPath, isInStock, isSoldOut, stockLabel } from '../../lib/shop';
+import { productEnquiryPath } from '../../lib/productEnquiry';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80';
 
@@ -14,7 +15,7 @@ const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1555041469-a586c61ea9b
  * Enhanced with Apple Mac signature 3D tilt, spotlight glare tracking & architectural reveal:
  *  - Responsive viewport triggering (margin: 50px pre-trigger) so images always load on mobile/tablet
  *  - Fallback error handler so broken images automatically replace with luxury interior placeholders
- *  - Line-mask motion text for category, serif title, and price metadata
+ *  - Line-mask motion text for category, serif title, and enquiry action
  */
 export const ProductCard = ({ product, onQuickView, index = 0 }) => {
   const navigate = useNavigate();
@@ -53,12 +54,6 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
       navigate(productPath(product));
     }
   };
-
-  // Discount percentage calculation
-  const discountPercent =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : null;
 
   // Curated Luxury Accent Badges: Olive, Terracotta, Mustard, Deep Blue
   const getBadgeConfig = () => {
@@ -223,26 +218,14 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
           </span>
         </div>
 
-        {/* Price & Discount Section */}
+        {/* Enquiry action replaces customer-facing pricing. */}
         <div className="mt-auto pt-3">
-          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mb-3">
-            <span className="text-base sm:text-lg md:text-2xl font-semibold text-[#131E20] dark:text-[#F5F1E8]">
-              ₹{product.price.toLocaleString('en-IN')}
-            </span>
-            <span className="text-[10px] sm:text-xs text-[#6B8083] dark:text-[#7D8A95]">+ GST</span>
-
-            {product.originalPrice > product.price && (
-              <span className="text-xs sm:text-sm text-[#6B8083] dark:text-[#7D8A95] line-through font-light">
-                ₹{product.originalPrice.toLocaleString('en-IN')}
-              </span>
-            )}
-
-            {discountPercent && discountPercent > 0 && (
-              <span className="text-[10px] sm:text-xs font-semibold text-[#C06C52] bg-[#C06C52]/10 px-2 py-0.5 rounded-full whitespace-nowrap">
-                {discountPercent}% OFF
-              </span>
-            )}
-          </div>
+          <Link
+            to={productEnquiryPath(product)}
+            className="mb-3 inline-flex w-full items-center justify-center rounded-full bg-[#36656B] px-4 py-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#2C5358] dark:bg-[#BCA575] dark:text-[#07121C] dark:hover:bg-[#D0BB8A]"
+          >
+            Enquire Now
+          </Link>
 
           {/* Quick View & View Details Action Buttons */}
           <div className="grid grid-cols-2 gap-2">

@@ -61,7 +61,7 @@ export const Hero = ({ eyebrow, title, accent, subtitle, actions }) => {
   const textY = useScrollRange(scrollYProgress, [0, 0.7], reduceMotion ? [0, 0] : [0, -80]);
   const textOpacity = useScrollRange(scrollYProgress, [0.1, 0.55], reduceMotion ? [1, 1] : [1, 0]);
 
-  const mediaClass = 'absolute inset-0 w-full h-full object-cover object-center';
+  const mediaClass = 'absolute inset-0 w-full h-full object-cover object-center portrait:object-[center_35%]';
 
   return (
     <section
@@ -74,7 +74,7 @@ export const Hero = ({ eyebrow, title, accent, subtitle, actions }) => {
           so on portrait screens (phones, upright tablets) the whole photo sits under the header with the words below it */}
       <m.div
         style={{ y: mediaY }}
-        className="absolute inset-0 -z-10 will-change-transform portrait:relative portrait:inset-auto portrait:w-full portrait:aspect-[3/2] portrait:mt-[var(--gnav-h)] portrait:overflow-hidden portrait:!transform-none"
+        className="absolute inset-0 -z-10 will-change-transform portrait:relative portrait:inset-auto portrait:w-full portrait:aspect-[4/3] portrait:mt-[var(--gnav-h)] portrait:overflow-hidden portrait:!transform-none"
       >
         {/* initial={false}: the first photo is on screen at once (it is the page's main image);
             later photos cross-fade in and settle slowly from a slight zoom */}
@@ -124,10 +124,10 @@ export const Hero = ({ eyebrow, title, accent, subtitle, actions }) => {
       {/* Headline, description and actions */}
       <m.div
         style={{ y: textY, opacity: textOpacity }}
-        className="relative pt-[calc(var(--gnav-h)+48px)] portrait:pt-7 pb-24 sm:pb-24 lg:pb-28 [text-shadow:0_1px_18px_rgb(0_0_0/0.35)]"
+        className="relative pt-[calc(var(--gnav-h)+48px)] portrait:bg-[#1d1d1f] portrait:pt-8 portrait:pb-28 sm:pb-24 lg:pb-28 [text-shadow:0_1px_18px_rgb(0_0_0/0.35)]"
       >
         {/* pr-16 below lg: clear of the floating contact button */}
-        <div className="site-container pr-16 lg:pr-0">
+        <div className="site-container pr-5 sm:pr-16 lg:pr-0">
           {eyebrow && (
             <m.p {...enter({ variant: 'fadeIn' })} className="hero-eyebrow mb-3">
               {eyebrow}
@@ -148,7 +148,7 @@ export const Hero = ({ eyebrow, title, accent, subtitle, actions }) => {
             </m.p>
           )}
           {actions && (
-            <m.div {...enter({ order: 4 })} className="mt-8 sm:mt-9 flex flex-wrap items-center gap-3 sm:gap-4 [text-shadow:none]">
+            <m.div {...enter({ order: 4 })} className="mt-7 sm:mt-9 flex flex-wrap items-center gap-3 sm:gap-4 [text-shadow:none] [&>*]:max-w-full [&>*]:text-center">
               {actions}
             </m.div>
           )}

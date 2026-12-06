@@ -46,6 +46,7 @@ export const PageHero = ({
   imageAlt = '',
   imageClassName = '',
   stats,
+  statsVariant = 'default',
   actions,
   navCta,
   children,
@@ -145,15 +146,27 @@ export const PageHero = ({
 
         {stats && stats.length > 0 && (
           <div className="site-container mt-14 sm:mt-20">
-            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+            <dl className={`grid grid-cols-2 lg:grid-cols-4 ${statsVariant === 'cards' ? 'auto-rows-fr gap-3 sm:gap-5' : 'gap-x-6 gap-y-10'}`}>
               {stats.map((s, i) => (
-                <m.div {...reveal({ order: i })} key={i} className="text-center px-2">
+                <m.div
+                  {...reveal({ order: i })}
+                  key={i}
+                  className={statsVariant === 'cards'
+                    ? 'h-full min-w-0 rounded-2xl border border-line/70 bg-surface/80 px-3 py-5 text-center shadow-[0_2px_8px_rgba(15,23,42,0.04),0_10px_26px_rgba(15,23,42,0.06)] sm:px-5 sm:py-6 dark:bg-surface/70 dark:shadow-[0_8px_24px_rgba(0,0,0,0.18)]'
+                    : 'text-center px-2'}
+                >
                   <dt className="sr-only">{s.label}</dt>
-                  <dd className="text-[30px] sm:text-[40px] lg:text-[48px] font-semibold tracking-[-0.035em] text-fg leading-none whitespace-nowrap">
+                  <dd className={statsVariant === 'cards'
+                    ? 'min-w-0 text-[clamp(1.5rem,3vw,2.5rem)] font-semibold tracking-[-0.045em] text-fg leading-none whitespace-nowrap'
+                    : 'text-[30px] sm:text-[40px] lg:text-[48px] font-semibold tracking-[-0.035em] text-fg leading-none whitespace-nowrap'}>
                     <CountUp value={s.value} />
                   </dd>
-                  <dd className="mt-3 text-[15px] sm:text-[17px] font-semibold text-fg">{s.label}</dd>
-                  {s.sub && <dd className="mt-1 text-[13px] sm:text-[14px] text-muted">{s.sub}</dd>}
+                  <dd className={statsVariant === 'cards'
+                    ? 'mt-3 flex min-h-[2.4em] items-center justify-center text-[14px] font-semibold leading-tight text-fg sm:text-[16px]'
+                    : 'mt-3 text-[15px] sm:text-[17px] font-semibold text-fg'}>{s.label}</dd>
+                  {s.sub && <dd className={statsVariant === 'cards'
+                    ? 'mt-1 flex min-h-[2.5em] items-center justify-center text-[12px] leading-snug text-muted sm:text-[14px]'
+                    : 'mt-1 text-[13px] sm:text-[14px] text-muted'}>{s.sub}</dd>}
                 </m.div>
               ))}
             </dl>

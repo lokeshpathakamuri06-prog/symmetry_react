@@ -37,94 +37,67 @@ const TestimonialCarouselView = ({ testimonials }) => {
   return (
     <div
       ref={rootRef}
-      className="relative max-w-5xl mx-auto"
+      className="relative mx-auto max-w-6xl"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="relative p-8 sm:p-14 lg:p-20 rounded-3xl bg-white dark:bg-[#0D1C29] border border-[#D1DCDE] dark:border-[#1E3447] shadow-luxury overflow-hidden">
-        <Quote className="w-16 h-16 sm:w-24 sm:h-24 text-[#36656B]/10 dark:text-[#BCA575]/10 absolute -top-4 -right-4 pointer-events-none" />
+      <div className="relative overflow-hidden rounded-[24px] border border-[#D7E0DF] bg-white px-6 py-7 shadow-[0_24px_70px_rgba(25,49,51,0.07)] dark:border-[#263B45] dark:bg-[#101F28] sm:rounded-[30px] sm:px-10 sm:py-10 lg:px-14 lg:py-12">
+        <Quote className="pointer-events-none absolute right-6 top-6 h-14 w-14 text-[#36656B]/[0.08] dark:text-[#BCA575]/[0.08] sm:right-10 sm:top-8 sm:h-20 sm:w-20" strokeWidth={1.2} />
 
         <AnimatePresence mode="wait">
           <m.div
-            key={current.id}
-            initial={{ opacity: 0, x: 25 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -25 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="flex flex-col justify-between min-h-[220px]"
+            key={current.id || currentIndex}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="relative"
           >
-            {/* Stars */}
-            <div className="flex items-center gap-1.5 text-[#36656B] dark:text-[#BCA575] mb-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 pr-12 sm:mb-8">
+              <div className="flex items-center gap-1.5 text-[#36656B] dark:text-[#BCA575]" aria-label={`${current.rating || 5} out of 5 stars`}>
               {[...Array(current.rating || 5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-current" />
+                  <Star key={i} className="h-4 w-4 fill-current sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
               ))}
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#597074] dark:text-[#BCA575]">Client story&nbsp; · &nbsp;{String(currentIndex + 1).padStart(2, '0')}</span>
             </div>
 
-            {/* Quote */}
-            <p className="font-serif text-xl sm:text-2xl md:text-3xl lg:text-4xl text-[#131E20] dark:text-[#F5F1E8] font-normal leading-relaxed italic mb-8">
-              &ldquo;{current.quote}&rdquo;
-            </p>
+            <blockquote className="max-w-5xl">
+              <p className="font-serif text-[22px] font-normal italic leading-[1.35] tracking-[-0.025em] text-[#172326] dark:text-[#F5F1E8] sm:text-3xl md:text-4xl lg:text-[42px]">“{current.quote}”</p>
+            </blockquote>
 
-            {/* Author */}
-            <div className="flex items-center gap-4 pt-6 border-t border-[#D1DCDE]/50 dark:border-[#1E3447]">
-              {current.avatar && (
-                <SmartImage sizes="96px"
-                  src={current.avatar}
-                  alt={current.author}
-                  className="w-12 h-12 rounded-full object-cover border border-[#D1DCDE] dark:border-[#1E3447]"
-                />
-              )}
-              <div>
-                <h4 className="text-lg sm:text-xl font-medium text-[#131E20] dark:text-[#F5F1E8]">
-                  {current.author}
-                </h4>
-                <p className="text-xs sm:text-sm text-[#36656B] dark:text-[#BCA575] uppercase tracking-[0.15em] font-medium">
-                  {current.role} &bull; {current.project}
-                </p>
-                <p className="text-xs sm:text-sm text-[#4F6467] dark:text-[#AEB7BE] mt-0.5">
-                  {current.location}
-                </p>
+            <div className="mt-8 flex flex-col gap-5 border-t border-[#D7E0DF] pt-5 dark:border-[#263B45] sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
+              <div className="flex min-w-0 items-center gap-4">
+                {current.avatar ? (
+                  <SmartImage sizes="96px" src={current.avatar} alt={current.author} className="h-12 w-12 shrink-0 rounded-full border border-[#D7E0DF] object-cover dark:border-[#263B45] sm:h-14 sm:w-14" />
+                ) : (
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#E8EFED] text-sm font-semibold text-[#36656B] dark:bg-[#243941] dark:text-[#BCA575]" aria-hidden="true">{(current.author || 'S').split(/\s+/).slice(0, 2).map((part) => part[0]).join('')}</div>
+                )}
+                <div className="min-w-0">
+                  <h4 className="truncate text-lg font-semibold tracking-tight text-[#172326] dark:text-[#F5F1E8] sm:text-xl">{current.author}</h4>
+                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#36656B] dark:text-[#BCA575] sm:text-xs">{[current.role, current.project].filter(Boolean).join(' · ')}</p>
+                  {current.location && <p className="mt-1 text-xs text-[#597074] dark:text-[#AEB7BE] sm:text-sm">{current.location}</p>}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="flex items-center gap-1.5" aria-label={`Testimonial ${currentIndex + 1} of ${testimonials.length}`}>
+                  {testimonials.map((_, i) => (
+                    <button key={i} onClick={() => setCurrentIndex(i)} aria-label={`Go to testimonial ${i + 1}`} aria-current={currentIndex === i ? 'true' : undefined} className={`h-1.5 rounded-full transition-all duration-300 ${currentIndex === i ? 'w-8 bg-[#36656B] dark:bg-[#BCA575]' : 'w-1.5 bg-[#CDD8D8] dark:bg-[#31454D]'}`} />
+                  ))}
+                </div>
+                <span className="hidden text-xs tabular-nums text-[#597074] dark:text-[#AEB7BE] sm:block">{String(currentIndex + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}</span>
+                <div className="flex items-center gap-2">
+                  <button onClick={prevSlide} aria-label="Previous testimonial" className="grid h-10 w-10 place-items-center rounded-full border border-[#D1DCDE] text-[#172326] transition-colors hover:border-[#36656B] hover:text-[#36656B] dark:border-[#31454D] dark:text-[#F5F1E8] dark:hover:border-[#BCA575] dark:hover:text-[#BCA575]">
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button onClick={nextSlide} aria-label="Next testimonial" className="grid h-10 w-10 place-items-center rounded-full border border-[#D1DCDE] text-[#172326] transition-colors hover:border-[#36656B] hover:text-[#36656B] dark:border-[#31454D] dark:text-[#F5F1E8] dark:hover:border-[#BCA575] dark:hover:text-[#BCA575]">
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </m.div>
         </AnimatePresence>
-
-        {/* Carousel Navigation Controls */}
-        <div className="flex items-center justify-between mt-8 pt-4">
-          {/* Pagination Dots */}
-          <div className="flex items-center gap-2">
-            {testimonials.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentIndex(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  currentIndex === i
-                    ? 'w-8 bg-[#36656B] dark:bg-[#BCA575]'
-                    : 'w-2 bg-[#D1DCDE] dark:bg-[#1E3447]'
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Prev / Next Arrows */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={prevSlide}
-              aria-label="Previous testimonial"
-              className="p-2.5 rounded-full border border-[#D1DCDE] dark:border-[#1E3447] text-[#131E20] dark:text-[#F5F1E8] hover:border-[#36656B] hover:text-[#36656B] transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={nextSlide}
-              aria-label="Next testimonial"
-              className="p-2.5 rounded-full border border-[#D1DCDE] dark:border-[#1E3447] text-[#131E20] dark:text-[#F5F1E8] hover:border-[#36656B] hover:text-[#36656B] transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

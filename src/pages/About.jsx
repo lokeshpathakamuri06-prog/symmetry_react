@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m, AnimatePresence } from 'framer-motion';
 import { reveal } from '../lib/motion';
@@ -29,6 +29,48 @@ import PageHero from '../components/PageHero';
 export const About = () => {
   const text = useSiteText('about');
   const { items: teamMembers } = useTeam();
+  const history = Array.isArray(text.timelineMilestones) && text.timelineMilestones.length
+    ? text.timelineMilestones
+    : timelineMilestones;
+  const timelineRef = useRef(null);
+  const [timelineProgress, setTimelineProgress] = useState(0);
+  const currentYear = new Date().getFullYear();
+  const chronologicalHistory = [...history]
+    .filter((item) => Number(item.year) !== currentYear)
+    .sort((a, b) => Number(a.year) - Number(b.year));
+  const presentMilestone = {
+    ...(history.find((item) => Number(item.year) === currentYear) || history[history.length - 1] || {}),
+    year: String(currentYear),
+    phase: 'Present Day',
+    title: 'The Journey Continues',
+    subtitle: 'Building What Comes Next',
+    desc: 'Our story continues as we bring considered design, global sourcing and thoughtful execution to every space.',
+    metric: 'The next chapter starts here',
+    location: 'India · Global',
+  };
+  const timelineHistory = [...chronologicalHistory, presentMilestone];
+
+  useEffect(() => {
+    const section = timelineRef.current;
+    if (!section) return undefined;
+    let frame = 0;
+    const updateProgress = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = section.getBoundingClientRect();
+        const travel = Math.max(1, rect.height - window.innerHeight * 0.45);
+        setTimelineProgress(Math.max(0, Math.min(1, (window.innerHeight * 0.55 - rect.top) / travel)));
+      });
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, []);
   // Department filter for team section
   const [selectedDept, setSelectedDept] = useState('All');
 
@@ -46,11 +88,12 @@ export const About = () => {
         page="about"
         breadcrumb={[{ label: 'About Symmetry' }]}
         eyebrow="About Symmetry"
-        title={text.heroTitle}
-        highlight={text.heroTitleHighlight}
+        title={text.heroTitle || 'Designed for'}
+        highlight={text.heroTitleHighlight || 'Comfortable Living'}
         image={heroImage('/images/hero/stock-about.jpeg')}
         imageAlt="A modern house with large windows among trees"
         stats={heroStats}
+        statsVariant="cards"
       />
 
       {/* =========================================================================
@@ -125,7 +168,7 @@ export const About = () => {
               className="col-span-7 aspect-[3/4] rounded-2xl sm:rounded-tile overflow-hidden bg-sunken"
             >
               <img loading="lazy" decoding="async"
-                src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80"
+                src={text.storyImage1 || 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80'}
                 alt="Architectural details and precision stonework"
                 className="w-full h-full object-cover"
               />
@@ -137,7 +180,7 @@ export const About = () => {
             >
               <div className="aspect-[4/5] rounded-2xl sm:rounded-tile overflow-hidden bg-sunken">
                 <img loading="lazy" decoding="async"
-                  src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80"
+                  src={text.storyImage2 || 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80'}
                   alt="Bespoke timber joinery atelier"
                   className="w-full h-full object-cover"
                 />
@@ -184,17 +227,25 @@ export const About = () => {
               {...reveal({ order: 2 })}
               className="mt-4 text-base sm:text-lg text-muted leading-relaxed"
             >
-              How a small design studio grew into one of South Asia’s leading turnkey interior companies.
+              From Cache’s beginnings in furniture sourcing to Symmetry’s growth into complete interior solutions.
             </m.p>
           </div>
 
           {/* Visual Timeline Spine */}
-          <div className="relative">
+          <div ref={timelineRef} className="relative">
             {/* Center Vertical Guideline for Desktop */}
-            <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-accent/20 via-accent to-accent/20" />
+            <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-accent/20" />
+            <div className="hidden lg:block absolute top-0 left-1/2 -translate-x-1/2 w-[2px] bg-[#C6A15B] shadow-[0_0_12px_rgba(198,161,91,0.42)] transition-[height] duration-150 ease-out" style={{ height: `${timelineProgress * 100}%` }} />
+            <m.div
+              aria-hidden="true"
+              className="hidden lg:flex absolute left-1/2 -translate-x-1/2 z-20 items-center justify-center w-10 h-10 rounded-full bg-[#142322] border-2 border-[#C6A15B] shadow-[0_4px_18px_rgba(0,0,0,0.25)] pointer-events-none"
+              style={{ top: `calc(${timelineProgress * 100}% - 20px)` }}
+            >
+              <span className="text-[19px] leading-none" role="img" aria-label="Timeline vehicle">🚘</span>
+            </m.div>
 
             <div className="space-y-12 sm:space-y-20">
-              {timelineMilestones.map((item, idx) => {
+              {timelineHistory.map((item, idx) => {
                 const isEven = idx % 2 === 0;
 
                 return (
@@ -242,8 +293,8 @@ export const About = () => {
                     </div>
 
                     {/* Center Year Marker Node */}
-                    <div className="hidden lg:flex lg:col-span-2 lg:order-2 lg:col-start-6 items-center justify-center relative">
-                      <div className="w-16 h-16 rounded-full bg-fg text-[#F5F1E8] dark:text-canvas flex flex-col items-center justify-center font-bold text-base shadow-lg ring-8 ring-sunken dark:ring-surface z-10">
+                    <div className="lg:col-span-2 lg:order-2 lg:col-start-6 flex items-center justify-center relative lg:pointer-events-none">
+                      <div className={`w-14 h-14 lg:w-16 lg:h-16 rounded-full flex flex-col items-center justify-center font-bold text-sm lg:text-base shadow-lg ring-8 ring-sunken dark:ring-surface z-10 transition-colors duration-300 ${timelineProgress >= idx / Math.max(1, timelineHistory.length - 1) ? 'bg-[#C6A15B] text-[#142322]' : 'bg-fg text-[#F5F1E8] dark:text-canvas'}`}>
                         <span>{item.year}</span>
                       </div>
                     </div>
@@ -308,16 +359,24 @@ export const About = () => {
           </div>
 
           {/* Sourcing Hubs Grid */}
-          {/* Two per row on phones: square photos, short text, no material pills */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8">
+          {/* Keep the cards readable on phones and center any incomplete final desktop row. */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 auto-rows-fr gap-4 sm:gap-6 lg:gap-8">
             {sourcingHubs.map((hub, idx) => (
               <m.div
                 {...reveal({ order: idx })}
                 key={hub.id}
-                className="group rounded-2xl sm:rounded-tile bg-surface overflow-hidden transition-all duration-500 flex flex-col justify-between"
+                className={`group h-full sm:col-span-1 lg:col-span-2 rounded-2xl sm:rounded-tile bg-surface border border-white/80 dark:border-line overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.18)] hover:-translate-y-1 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06),0_20px_44px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.3)] transition-all duration-500 flex flex-col justify-between ${
+                  sourcingHubs.length % 2 === 1 && idx === sourcingHubs.length - 1 ? 'sm:col-start-2' : ''
+                } ${
+                  sourcingHubs.length % 3 === 2 && idx === sourcingHubs.length - 2 ? 'lg:col-start-2' : ''
+                } ${
+                  sourcingHubs.length % 3 === 2 && idx === sourcingHubs.length - 1 ? 'lg:col-start-4' : ''
+                } ${
+                  sourcingHubs.length % 3 === 1 && idx === sourcingHubs.length - 1 ? 'lg:col-start-3' : ''
+                }`}
               >
                 {/* Hub Header Image */}
-                <div className="relative aspect-square sm:aspect-[16/10] overflow-hidden bg-sunken">
+                <div className="relative aspect-[16/10] overflow-hidden bg-sunken">
                   <img loading="lazy" decoding="async"
                     src={hub.image}
                     alt={`${hub.country} sourcing origin`}

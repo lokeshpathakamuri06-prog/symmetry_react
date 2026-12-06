@@ -18,6 +18,51 @@ import { services, processSteps } from '../data/services';
 import { heroImage } from '../lib/staticImages';
 import PageHero from '../components/PageHero';
 
+const WHY_REASONS = [
+  {
+    number: '01',
+    title: 'Global Sourcing',
+    subtitle: 'A World of Design, Curated for You',
+    description: 'With over 25 years of expertise, we source furniture, materials, and design elements from leading manufacturing destinations worldwide. Our established international network brings you distinctive collections, superior materials, and carefully selected products.',
+    proof: '25+ Years of Global Sourcing',
+  },
+  {
+    number: '02',
+    title: 'Bespoke Design',
+    subtitle: 'Designed for Your Space. Refined for Your Life.',
+    description: 'Every interior should reflect the people who live and work within it. From layouts and furniture to cabinetry and finishes, we tailor every detail to your space, preferences, and lifestyle.',
+    proof: 'Customised Design. Individual Expression.',
+  },
+  {
+    number: '03',
+    title: 'Sourcing & Craftsmanship',
+    subtitle: 'Curated Quality. Considered Craftsmanship.',
+    description: 'We partner with established manufacturers, suppliers, and skilled craftspeople across global markets. Every product and finish is selected for its design integrity, functionality, durability, and attention to detail.',
+    proof: 'Trusted Global Partnerships',
+  },
+  {
+    number: '04',
+    title: 'Turnkey Execution',
+    subtitle: 'From Renders to Reality. Five-Star Standards. One Seamless Journey.',
+    description: 'We deliver turnkey interiors with the precision, coordination, and finishing standards expected in premium hospitality environments. Our team manages design development, material selection, electrical and plumbing coordination, furniture installation, and final finishing—from planning to handover.',
+    proof: 'End-to-End Interior Solutions. Hospitality-Grade Precision.',
+  },
+  {
+    number: '05',
+    title: 'Materials & Finishes',
+    subtitle: 'Quality You Can See. Craftsmanship You Can Feel.',
+    description: 'Exceptional spaces are defined by their materials. We work with carefully selected wood, stone, upholstery, metals, and premium finishes—creating depth, texture, and lasting visual appeal.',
+    proof: 'Carefully Curated Materials & Finishes',
+  },
+  {
+    number: '06',
+    title: 'Service & Assurance',
+    subtitle: 'Committed Beyond Completion',
+    description: 'Our responsibility does not end at handover. From professional installation to after-sales support, we remain committed to a seamless experience and enduring quality.',
+    proof: 'Dedicated Support. Lasting Confidence.',
+  },
+];
+
 
 /* =========================================================================
    1. RESIDENTIAL INTERIORS: Grand Editorial Asymmetric Split
@@ -44,7 +89,7 @@ const ResidentialSection = ({ service }) => {
                 {service.number}
               </span>
               <span className="text-xs text-accent font-semibold">
-                Practice 01 &bull; {service.subtitle}
+                Practice {service.number} &bull; {service.subtitle}
               </span>
             </div>
 
@@ -158,13 +203,13 @@ const CommercialSection = ({ service }) => {
     <section id={service.id} className="scroll-mt-28">
       <m.div
         {...reveal()}
-        className="relative rounded-tile sm:rounded-[36px] overflow-hidden bg-fg dark:bg-canvas text-[#F5F1E8] p-6 sm:p-10 lg:p-14"
+        className="relative rounded-tile sm:rounded-[36px] overflow-hidden bg-surface text-fg p-6 sm:p-10 lg:p-14"
       >
         <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 space-y-8">
           {/* Top Row: Eyebrow and Headline */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-line">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <span className="font-bold text-3xl sm:text-4xl text-[#BCA575]">
@@ -172,7 +217,7 @@ const CommercialSection = ({ service }) => {
                 </span>
                 <span className="w-8 h-px bg-[#BCA575]" />
                 <span className="text-xs text-[#BCA575] font-semibold">
-                  Practice 02 &bull; {service.subtitle}
+                  Practice {service.number} &bull; {service.subtitle}
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight">
@@ -180,7 +225,7 @@ const CommercialSection = ({ service }) => {
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <span className="px-3.5 py-1.5 rounded-full text-xs bg-white/10 border border-white/15 text-[#BCA575]">
+              <span className="px-3.5 py-1.5 rounded-full text-xs bg-sunken/40 border border-line text-accent">
                 {service.accentBadge}
               </span>
             </div>
@@ -207,7 +252,7 @@ const CommercialSection = ({ service }) => {
 
             {/* Right: Narrative & Enterprise Benchmarks */}
             <div className="lg:col-span-5 space-y-6">
-              <p className="text-base text-[#AEB7BE] leading-relaxed">
+              <p className="text-base text-muted leading-relaxed">
                 {service.description}
               </p>
 
@@ -216,9 +261,9 @@ const CommercialSection = ({ service }) => {
                 {service.stats?.map((stat, i) => (
                   <div
                     key={i}
-                    className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between"
+                    className="p-3.5 rounded-xl bg-sunken/40 border border-line/70 flex items-center justify-between"
                   >
-                    <span className="text-xs text-[#AEB7BE]">
+                    <span className="text-xs text-muted">
                       {stat.label}
                     </span>
                     <span className="font-bold text-base text-[#BCA575]">
@@ -231,7 +276,7 @@ const CommercialSection = ({ service }) => {
               {/* Enterprise Features */}
               <ul className="space-y-2 pt-2">
                 {service.features.slice(0, 3).map((f, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs text-[#AEB7BE]">
+                  <li key={i} className="flex items-start gap-2.5 text-xs text-muted">
                     <Check className="w-3.5 h-3.5 text-[#BCA575] shrink-0 mt-0.5" />
                     <span>{f}</span>
                   </li>
@@ -259,7 +304,7 @@ const HospitalitySection = ({ service }) => {
     <section id={service.id} className="scroll-mt-28">
       <m.div
         {...reveal()}
-        className="p-6 sm:p-10 lg:p-14 rounded-tile sm:rounded-[36px] bg-sunken/30 dark:bg-surface space-y-8"
+        className="p-6 sm:p-10 lg:p-14 rounded-tile sm:rounded-[36px] bg-surface space-y-8"
       >
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -269,7 +314,7 @@ const HospitalitySection = ({ service }) => {
                 {service.number}
               </span>
               <span className="text-xs text-accent font-semibold">
-                Practice 03 &bull; {service.subtitle}
+                  Practice {service.number} &bull; {service.subtitle}
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-fg tracking-tight">
@@ -313,6 +358,11 @@ const HospitalitySection = ({ service }) => {
           <p className="text-sm sm:text-base text-muted leading-relaxed">
             {service.description}
           </p>
+          {service.id === 'hospitality-commercial-interiors' && (
+            <p className="text-sm font-semibold tracking-tight text-accent">
+              From Renders to Reality.
+            </p>
+          )}
           <ul className="space-y-2">
             {service.features.map((f, i) => (
               <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-muted">
@@ -345,7 +395,7 @@ const TurnkeySection = ({ service }) => {
                 {service.number}
               </span>
               <span className="text-xs text-accent font-semibold">
-                Practice 04 &bull; {service.subtitle}
+                  Practice {service.number} &bull; {service.subtitle}
               </span>
             </div>
 
@@ -437,7 +487,7 @@ const CustomizedFurnitureSection = ({ service }) => {
     <section id={service.id} className="scroll-mt-28">
       <m.div
         {...reveal()}
-        className="p-6 sm:p-10 lg:p-14 rounded-tile sm:rounded-[36px] bg-sunken/30 dark:bg-surface space-y-8"
+        className="p-6 sm:p-10 lg:p-14 rounded-tile sm:rounded-[36px] bg-surface space-y-8"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left: Atelier Photo */}
@@ -477,7 +527,7 @@ const CustomizedFurnitureSection = ({ service }) => {
                 {service.number}
               </span>
               <span className="text-xs text-accent font-semibold">
-                Practice 05 &bull; {service.subtitle}
+                  Practice {service.number} &bull; {service.subtitle}
               </span>
             </div>
 
@@ -533,7 +583,7 @@ const FurnitureSourcingSection = ({ service }) => {
                 {service.number}
               </span>
               <span className="text-xs text-accent font-semibold">
-                Practice 06 &bull; {service.subtitle}
+                  Practice {service.number} &bull; {service.subtitle}
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-fg tracking-tight">
@@ -600,7 +650,7 @@ const LightingDecorSection = ({ service }) => {
     <section id={service.id} className="scroll-mt-28">
       <m.div
         {...reveal()}
-        className="p-6 sm:p-10 lg:p-14 rounded-tile sm:rounded-[36px] bg-sunken/30 dark:bg-surface space-y-8"
+        className="p-6 sm:p-10 lg:p-14 rounded-tile sm:rounded-[36px] bg-surface space-y-8"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left: Atmospheric Lighting Narrative */}
@@ -610,7 +660,7 @@ const LightingDecorSection = ({ service }) => {
                 {service.number}
               </span>
               <span className="text-xs text-accent font-semibold">
-                Practice 07 &bull; {service.subtitle}
+                  Practice {service.number} &bull; {service.subtitle}
               </span>
             </div>
 
@@ -694,8 +744,34 @@ const LightingDecorSection = ({ service }) => {
    MAIN SERVICES PAGE COMPONENT
    ========================================================================= */
 export const Services = () => {
+  const serviceLayouts = [
+    { id: 'turnkey-interior-solutions', Layout: TurnkeySection },
+    { id: 'interior-design-planning', Layout: ResidentialSection },
+    { id: 'furniture-sourcing', Layout: FurnitureSourcingSection },
+    { id: 'bespoke-furniture', Layout: CustomizedFurnitureSection },
+    { id: 'residential-interiors', Layout: ResidentialSection },
+    { id: 'hospitality-commercial-interiors', Layout: CommercialSection },
+    { id: 'healthcare-institutional-interiors', Layout: HospitalitySection },
+    { id: 'interior-execution', Layout: TurnkeySection },
+    { id: 'styling-furnishing', Layout: LightingDecorSection },
+  ];
+  const quickNavServices = serviceLayouts
+    .map(({ id }) => services.find((service) => service.id === id))
+    .filter(Boolean);
+  const quickNavLabels = {
+    'interior-design-planning': 'Interior',
+    'turnkey-interior-solutions': 'Turnkey',
+    'furniture-sourcing': 'Furniture',
+    'bespoke-furniture': 'Bespoke',
+    'residential-interiors': 'Residential',
+    'hospitality-commercial-interiors': 'Hospitality',
+    'healthcare-institutional-interiors': 'Healthcare',
+    'interior-execution': 'Execution',
+    'styling-furnishing': 'Styling',
+  };
+
   return (
-    <div className="pb-0 space-y-16 sm:space-y-24 overflow-x-clip">
+    <div className="services-page bg-white pb-0 space-y-16 sm:space-y-24 overflow-x-clip">
       <SeoMeta page="services" title={SEO_DEFAULTS.services.title} description={SEO_DEFAULTS.services.description} />
 
       <PageHero
@@ -729,17 +805,17 @@ export const Services = () => {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {services.map((svc) => (
+          <div className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:gap-2 sm:pb-0 [scrollbar-width:none]">
+            {quickNavServices.map((svc, index) => (
               <button
                 key={svc.id}
                 type="button"
                 onClick={() => {
                   scrollToTarget(document.getElementById(svc.id));
                 }}
-                className="px-3 py-1.5 rounded-full text-[14px] tracking-[-0.01em] font-medium bg-sunken/40 dark:bg-surface text-muted border border-line/70 dark:border-line hover:border-accent hover:text-fg transition-all cursor-pointer"
+                className="shrink-0 whitespace-nowrap rounded-full border border-line/70 bg-sunken/40 px-2.5 py-1.5 text-xs font-medium tracking-[-0.01em] text-muted transition-all hover:border-accent hover:text-fg dark:border-line dark:bg-surface sm:px-3 sm:text-[13px]"
               >
-                {svc.number}. {svc.title.split(' ')[0]}
+                {svc.number || String(index + 1).padStart(2, '0')}. {quickNavLabels[svc.id] || svc.title.split(' ')[0]}
               </button>
             ))}
           </div>
@@ -747,30 +823,37 @@ export const Services = () => {
       </div>
 
       {/* =========================================================================
-          SEVEN DEDICATED SERVICE SECTIONS WITH UNIQUE INDIVIDUAL STYLES
+          SERVICE SECTIONS FOLLOW THE SAME ORDER AND NUMBERING AS THE QUICK NAV
           ========================================================================= */}
       <div className="site-container space-y-16 sm:space-y-24">
-        {/* 1. Residential Interiors */}
-        <ResidentialSection service={services[0]} />
-
-        {/* 2. Commercial Interiors */}
-        <CommercialSection service={services[1]} />
-
-        {/* 3. Hospitality Interiors */}
-        <HospitalitySection service={services[2]} />
-
-        {/* 4. Turnkey Projects */}
-        <TurnkeySection service={services[3]} />
-
-        {/* 5. Customized Furniture */}
-        <CustomizedFurnitureSection service={services[4]} />
-
-        {/* 6. Furniture Sourcing */}
-        <FurnitureSourcingSection service={services[5]} />
-
-        {/* 7. Lighting & Decor */}
-        <LightingDecorSection service={services[6]} />
+        {serviceLayouts.map(({ id, Layout }) => {
+          const service = services.find((item) => item.id === id);
+          return service ? <Layout key={id} service={service} /> : null;
+        })}
       </div>
+
+      <section className="site-container" aria-labelledby="why-symmetry-title">
+        <div className="mb-8 max-w-3xl">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Why Choose Symmetry</span>
+          <h2 id="why-symmetry-title" className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+            Six Reasons. One Standard of Excellence.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted">
+            We bring together international sourcing, thoughtful design, precision craftsmanship, and disciplined execution to create interiors that are distinctive, functional, and enduring.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {WHY_REASONS.map((reason) => (
+            <article key={reason.number} className="rounded-2xl border border-line/70 bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+              <span className="text-sm font-semibold text-accent">{reason.number}</span>
+              <h3 className="mt-3 text-xl font-semibold tracking-tight text-fg">{reason.title}</h3>
+              <p className="mt-2 text-sm font-medium leading-snug text-accent">{reason.subtitle}</p>
+              <p className="mt-4 text-sm leading-relaxed text-muted">{reason.description}</p>
+              <p className="mt-5 border-t border-line/70 pt-4 text-xs font-semibold text-fg">{reason.proof}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* =========================================================================
           PROCESS SECTION: METHODOLOGY & THE TURNKEY ARCHITECTURAL JOURNEY
@@ -860,7 +943,12 @@ export const Services = () => {
       {/* =========================================================================
           CLEAN FINAL CTA SECTION
           ========================================================================= */}
-      <FinalCta />
+      <FinalCta
+        title="Create a Space That Reflects Your Vision."
+        description="Partner with Symmetry Interiors for a seamless, design-led journey—from concept and sourcing to execution and handover."
+        primaryLabel="Book a Design Consultation"
+        secondaryLabel="Speak with Our Team"
+      />
     </div>
   );
 };

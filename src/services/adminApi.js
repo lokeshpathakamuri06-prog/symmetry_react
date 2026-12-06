@@ -29,6 +29,8 @@ export const content = (resource) => ({
 export const publishing = {
   status: () => api('/admin/publish/status'),
   publish: () => api('/admin/publish', { method: 'POST' }).then(changed),
+  history: (limit = 20) => api(`/admin/publish/history?limit=${limit}`),
+  restore: (id) => api(`/admin/publish/restore/${enc(id)}`, { method: 'POST' }).then(changed),
 };
 
 export const dashboard = () => api('/admin/dashboard');

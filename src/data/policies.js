@@ -10,7 +10,7 @@
 
 import { SHOP_SIGN_IN } from '../lib/shop';
 
-export const POLICY_UPDATED = '4 November 2026';
+export const POLICY_UPDATED = '26 November 2026';
 
 const who = (c) => c.companyName || 'Symmetry Interiors & Building Solutions Pvt. Ltd.';
 const reach = (c) =>
@@ -75,6 +75,36 @@ export const POLICIES = {
         heading: 'Your rights',
         body: (c) => [
           `${SHOP_SIGN_IN ? 'You can see and update your details in My Account. You can also' : 'You can'} ask us for a copy of your information, ask us to correct or delete it, or withdraw consent for the newsletter: ${reach(c)}. We reply within 30 days.`,
+        ],
+      },
+      {
+        heading: 'Account deletion',
+        body: () => [
+          'If you have created an account on our website and wish to delete it, you can request account deletion through our Contact page or by emailing our support team from your registered email address.',
+        ],
+        items: () => [
+          'Request submission: submit an account deletion request using our Contact page or registered email address.',
+          'Verification: we may verify your identity to ensure that the request is made by the account owner.',
+          'Review: our team will review your request within 2–3 working days.',
+          'Confirmation: once approved, your account will be deactivated and you will be notified of the deletion process.',
+        ],
+      },
+      {
+        heading: 'Data deletion',
+        body: () => [
+          'After your request is approved, your personal account information will be deleted within 30 days, unless a longer retention period is required by applicable law.',
+        ],
+      },
+      {
+        heading: 'Information we may retain',
+        body: () => [
+          'Certain information may need to be retained for legitimate business or legal purposes. This information will be retained only for as long as necessary and securely deleted when no longer required.',
+        ],
+        items: () => [
+          'Invoices and payment records',
+          'Customer enquiries and project communications',
+          'Contracts and project-related documentation',
+          'Records required for legal and regulatory compliance',
         ],
       },
       {

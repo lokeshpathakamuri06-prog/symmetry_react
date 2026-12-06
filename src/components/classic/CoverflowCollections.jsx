@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { m, useInView } from 'framer-motion';
 import { useCollections } from '../../context/PublicContentContext';
 import SmartImage from '../SmartImage';
-import { placeholderUrl } from '../../lib/images';
 
 // Cards are the admin "Collections" marked Featured that have a cover image, in admin order
 const toCard = (c, i) => ({
@@ -22,6 +21,7 @@ export const CoverflowCollections = () => {
 
   const [selected, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const resumeTimer = useRef(null);
   const sectionRef = useRef(null);
   // Off screen the carousel stops, so it never animates five 3D cards while you scroll another section
   const inView = useInView(sectionRef, { margin: '100px 0px' });
@@ -34,18 +34,30 @@ export const CoverflowCollections = () => {
 
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
-    }, 3600);
+    }, 6000);
 
     return () => clearInterval(timer);
   }, [isPaused, inView, total]);
 
+  useEffect(() => () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  }, []);
+
   if (!total) return null;
 
+  const pauseForInteraction = () => {
+    setIsPaused(true);
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setIsPaused(false), 7000);
+  };
+
   const handlePrev = () => {
+    pauseForInteraction();
     setActiveIndex((prev) => (prev - 1 + total) % total);
   };
 
   const handleNext = () => {
+    pauseForInteraction();
     setActiveIndex((prev) => (prev + 1) % total);
   };
 
@@ -53,7 +65,10 @@ export const CoverflowCollections = () => {
     <section
       ref={sectionRef}
       className="relative py-4 sm:py-6 px-4 sm:px-6 lg:px-8 overflow-hidden"
-      onMouseEnter={() => setIsPaused(true)}
+      onMouseEnter={() => {
+        if (resumeTimer.current) clearTimeout(resumeTimer.current);
+        setIsPaused(true);
+      }}
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="max-w-7xl mx-auto relative z-10">
@@ -109,12 +124,15 @@ export const CoverflowCollections = () => {
               const yRotate = offset > 0 ? -22 : offset < 0 ? 22 : 0; // 3D perspective angle
               const scale = 1 - Math.abs(offset) * 0.12; // perspective scale
               const zIndex = 30 - Math.abs(offset) * 5; // stacking order
-              const opacity = isCenter ? 1 : 0.98; // High opacity so frosted glass effect shines
+              const opacity = isCenter ? 1 : 0.88;
 
               return (
                 <m.div
                   key={item.id}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => {
+                    pauseForInteraction();
+                    setActiveIndex(index);
+                  }}
                   animate={{
                     x: xTranslate,
                     z: zTranslate,
@@ -123,7 +141,7 @@ export const CoverflowCollections = () => {
                     opacity: opacity,
                   }}
                   transition={{
-                    duration: 0.65,
+                    duration: 1.05,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{
@@ -132,8 +150,8 @@ export const CoverflowCollections = () => {
                   }}
                   className={`absolute w-[290px] sm:w-[350px] md:w-[400px] h-[440px] sm:h-[500px] md:h-[560px] rounded-[32px] overflow-hidden cursor-pointer select-none ${
                     isCenter
-                      ? 'shadow-[0_25px_60px_-15px_rgba(19,30,32,0.35)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] ring-1 ring-black/5 border border-white/20'
-                      : 'shadow-[0_25px_50px_rgba(0,0,0,0.45),0_10px_25px_rgba(0,0,0,0.3)] border border-white/25'
+                      ? 'shadow-[0_3px_10px_rgba(19,30,32,0.06),0_18px_42px_rgba(19,30,32,0.18),0_2px_4px_rgba(19,30,32,0.05)] dark:shadow-[0_5px_18px_rgba(0,0,0,0.32),0_24px_54px_rgba(0,0,0,0.3)] ring-1 ring-black/5 border border-white/25'
+                      : 'shadow-[0_2px_8px_rgba(19,30,32,0.035),0_14px_34px_rgba(19,30,32,0.1)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.22),0_18px_38px_rgba(0,0,0,0.2)] border border-white/45'
                   }`}
                 >
                   {/* Card Image */}
@@ -141,21 +159,13 @@ export const CoverflowCollections = () => {
                     src={item.image}
                     sizes="(min-width: 768px) 400px, (min-width: 640px) 350px, 290px"
                     alt={item.title}
-                    className="w-full h-full object-cover pointer-events-none"
+                    className={`w-full h-full object-cover pointer-events-none transition-[filter] duration-700 ${isCenter ? '' : 'brightness-[0.92] saturate-[0.78]'}`}
                   />
 
-                  {/* Frosted Glass Side Card Overlay (Active when !isCenter).
-                      A pre-blurred tiny copy of the photo instead of backdrop-filter: a live blur behind a moving
-                      3D card is recomputed every frame and made the whole page stutter. */}
+                  {/* Fade side cards while keeping their full image visible. */}
                   {!isCenter ? (
                     <div
-                      className="absolute inset-0 z-10 pointer-events-none rounded-[32px] border border-white/20 shadow-inner bg-cover bg-center"
-                      style={{
-                        backgroundImage: placeholderUrl(item.image)
-                          ? `linear-gradient(rgba(20, 20, 22, 0.55), rgba(20, 20, 22, 0.55)), url("${placeholderUrl(item.image)}")`
-                          : undefined,
-                        backgroundColor: 'rgba(20, 20, 22, 0.88)',
-                      }}
+                      className="absolute inset-0 z-10 pointer-events-none rounded-[32px] border border-white/30 shadow-inner bg-gradient-to-b from-white/25 via-white/10 to-black/15"
                     />
                   ) : (
                     /* Active Center Card Gradient Overlay */
@@ -182,6 +192,7 @@ export const CoverflowCollections = () => {
                       onClick={(e) => {
                         if (!isCenter) {
                           e.preventDefault();
+                          pauseForInteraction();
                           setActiveIndex(index);
                         }
                       }}
@@ -204,7 +215,10 @@ export const CoverflowCollections = () => {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveIndex(idx)}
+              onClick={() => {
+                pauseForInteraction();
+                setActiveIndex(idx);
+              }}
                 className={`relative py-2 transition-colors cursor-pointer ${
                   isActive
                     ? 'text-[#131E20] dark:text-[#F5F1E8] font-bold'

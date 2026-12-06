@@ -53,7 +53,7 @@ const ProjectDetailView = ({ projects }) => {
                 {project.typology}
               </span>
               <span className="text-xs text-muted">
-                {project.location} &bull; {project.completionYear}
+                {project.location}{project.completionYear && ` • ${project.completionYear}`}
               </span>
             </div>
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, BookOpen, Boxes, Briefcase, CircleDollarSign, FolderKanban, Image as ImageIcon, MessageSquare,
-  Package, PackageCheck, Plus, ShoppingBag, Sliders, Truck,
+  Monitor, Package, PackageCheck, Plus, ShoppingBag, Sliders, Truck,
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { dashboard, inboxCounts } from '../../services/adminApi';
@@ -33,6 +33,7 @@ const Card = ({ title, action, children, className = '' }) => (
 );
 
 const ACTIONS = [
+  { to: '/admin/editor', label: 'Edit website', icon: Monitor },
   { to: '/admin/products', label: 'Add a product', icon: Plus },
   { to: '/admin/inventory', label: 'Update stock', icon: Boxes },
   { to: '/admin/deliveries', label: 'Deliveries', icon: Truck },

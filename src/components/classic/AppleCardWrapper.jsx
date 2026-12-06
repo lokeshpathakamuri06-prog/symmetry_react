@@ -21,6 +21,7 @@ export const AppleCardWrapper = ({
   maxTilt = 7, // Max tilt angle in degrees
   glareOpacity = 0.15, // Intensity of light spotlight
   enableTilt = true,
+  shadowVariant = 'default',
   onClick,
   ...props
 }) => {
@@ -72,6 +73,14 @@ export const AppleCardWrapper = ({
     rawY.set(0);
   };
 
+  const shadowClass = shadowVariant === 'elevated'
+    ? isHovered
+      ? 'shadow-[0_8px_22px_rgba(19,30,32,0.08),0_26px_56px_rgba(19,30,32,0.16)] dark:shadow-[0_10px_26px_rgba(0,0,0,0.4),0_30px_64px_rgba(0,0,0,0.38)] z-20'
+      : 'shadow-[0_2px_8px_rgba(19,30,32,0.035),0_14px_36px_rgba(19,30,32,0.09),0_1px_2px_rgba(19,30,32,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3),0_18px_42px_rgba(0,0,0,0.24)] z-10'
+    : isHovered
+      ? 'shadow-apple-hover dark:shadow-apple-dark-hover z-20'
+      : 'shadow-apple dark:shadow-apple-dark z-10';
+
   return (
     <m.div
       ref={cardRef}
@@ -84,11 +93,7 @@ export const AppleCardWrapper = ({
         transformStyle: 'preserve-3d',
         perspective: 1000,
       }}
-      className={`relative group rounded-3xl transition-shadow duration-500 ease-out ${
-        isHovered
-          ? 'shadow-apple-hover dark:shadow-apple-dark-hover z-20'
-          : 'shadow-apple dark:shadow-apple-dark z-10'
-      } ${className}`}
+      className={`relative group rounded-3xl transition-shadow duration-500 ease-out ${shadowClass} ${className}`}
       {...props}
     >
 

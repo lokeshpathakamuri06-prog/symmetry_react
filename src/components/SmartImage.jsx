@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { isCloudinary, isUnsplash, placeholderUrl, sizedUrl, srcSet } from '../lib/images';
+import { isCloudinary, isLocalCloudinary, isUnsplash, placeholderUrl, sizedUrl, srcSet } from '../lib/images';
 import { useImageAlt } from '../context/PublicContentContext';
 
 // Responsive image for content photos. Cloudinary and Unsplash images get srcset (right size per screen),
@@ -11,7 +11,7 @@ export const SmartImage = ({ src, alt = '', sizes = '100vw', priority = false, c
   // Media Library alt text wins: it describes the photo itself, not just the item it belongs to
   const libraryAlt = useImageAlt(src);
   if (!src) return null;
-  const cloud = isCloudinary(src) || isUnsplash(src);
+  const cloud = isCloudinary(src) || isLocalCloudinary(src) || isUnsplash(src);
   const placeholder = cloud && !loaded ? placeholderUrl(src) : undefined;
 
   return (

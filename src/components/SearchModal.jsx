@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, X, ArrowRight, Layers, Sparkles, BookOpen } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 import { useScrollLock } from '../lib/scroll';
@@ -7,6 +7,7 @@ import { useSearch } from '../context/SearchContext';
 import { usePublicContent } from '../context/PublicContentContext';
 import SmartImage from './SmartImage';
 import { productPath } from '../lib/shop';
+import { productEnquiryPath } from '../lib/productEnquiry';
 
 export const SearchModal = () => {
   const { isOpen, closeSearch } = useSearch();
@@ -167,11 +168,18 @@ export const SearchModal = () => {
                               <h4 className="text-sm font-medium text-fg truncate group-hover:text-accent transition-colors">
                                 {p.name}
                               </h4>
-                              <p className="text-xs text-muted">
-                                {p.collection} &bull; ₹{p.price.toLocaleString('en-IN')}
-                              </p>
+                              <p className="text-xs text-muted">{p.collection}</p>
                             </div>
-                            <ArrowRight className="w-4 h-4 text-[#4F6467] group-hover:text-accent group-hover:translate-x-1 transition-all" />
+                            <Link
+                              to={productEnquiryPath(p)}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                closeSearch();
+                              }}
+                              className="shrink-0 rounded-full bg-accent px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-on-accent hover:bg-accent-hover transition-colors"
+                            >
+                              Enquire
+                            </Link>
                           </div>
                         ))}
                       </div>

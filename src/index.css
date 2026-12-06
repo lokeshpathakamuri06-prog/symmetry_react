@@ -2,6 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes pageCardsAutoScrollLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - 6px));
+  }
+}
+
+.page-cards-track {
+  animation: pageCardsAutoScrollLeft 42s linear infinite;
+  will-change: transform;
+}
+
+.page-cards-viewport:hover .page-cards-track,
+.page-cards-viewport:focus-within .page-cards-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-cards-track {
+    animation: none;
+  }
+}
+
 @layer base {
   /* =======================================================================
      WEBSITE THEME: one palette for every public page.

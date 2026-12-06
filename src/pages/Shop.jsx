@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { scrollToTarget } from '../lib/scroll';
 import { 
@@ -23,6 +23,7 @@ import ContentState from '../components/ContentState';
 import { usePublicContent } from '../context/PublicContentContext';
 import { heroImage } from '../lib/staticImages';
 import PageHero from '../components/PageHero';
+import Breadcrumb from '../components/Breadcrumb';
 
 const PRICE_MIN = 50000;
 const PRICE_STEP = 25000;
@@ -36,7 +37,25 @@ export const Shop = () => {
 
 const ShopView = ({ products, shopCategories }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedCategory = searchParams.get('category') || 'all';
+  const navigate = useNavigate();
+  const { id, categorySlug, subCategorySlug } = useParams();
+  const categoriesBySlug = useMemo(() => new Map(shopCategories.map((category) => [category.slug, category])), [shopCategories]);
+  const routeRoot = categorySlug
+    ? shopCategories.find((category) => !category.parentId && (category.slug === categorySlug || category.urlSlug === categorySlug))
+    : null;
+  const routeCategory = subCategorySlug
+    ? shopCategories.find((category) => category.parentId === routeRoot?.slug && category.urlSlug === subCategorySlug)
+    : id
+      ? shopCategories.find((category) => category.slug === id || (!category.parentId && category.urlSlug === id))
+      : null;
+  const queryCategory = categoriesBySlug.get(searchParams.get('category'));
+  const activeCategory = routeCategory || queryCategory || null;
+  const selectedCategory = activeCategory?.slug || 'all';
+  const rootCategory = activeCategory?.parentId ? categoriesBySlug.get(activeCategory.parentId) : activeCategory;
+  const topCategories = shopCategories.filter((category) => !category.parentId);
+  const activeSubcategories = rootCategory
+    ? shopCategories.filter((category) => category.parentId === rootCategory.slug)
+    : [];
 
   // State
   const [sortBy, setSortBy] = useState('featured');
@@ -57,15 +76,17 @@ const ShopView = ({ products, shopCategories }) => {
   const itemsPerPage = 6; // Allows immediate multi-page navigation across our curated catalog
   const gridTopRef = useRef(null);
 
+  const categoryPath = (category) => {
+    if (!category) return '/shop';
+    const root = category.parentId ? categoriesBySlug.get(category.parentId) : category;
+    if (category.parentId && root) return `/shop/${root.urlSlug || root.slug}/${category.urlSlug || category.slug}`;
+    return `/shop/${root.urlSlug || root.slug}`;
+  };
+
   const handleCategorySelect = (catSlug) => {
     setCurrentPage(1);
-    const next = new URLSearchParams(searchParams);
-    if (catSlug === 'all') {
-      next.delete('category');
-    } else {
-      next.set('category', catSlug);
-    }
-    setSearchParams(next);
+    setSearchParams((current) => { const next = new URLSearchParams(current); next.delete('category'); return next; }, { replace: true });
+    navigate(catSlug === 'all' ? '/shop' : categoryPath(categoriesBySlug.get(catSlug)));
   };
 
   const handleReset = () => {
@@ -74,24 +95,31 @@ const ShopView = ({ products, shopCategories }) => {
     setPriceRange(null);
     setStockFilter('all');
     setCurrentPage(1);
-    const next = new URLSearchParams(searchParams);
-    next.delete('category');
-    setSearchParams(next);
+    setSearchParams((current) => { const next = new URLSearchParams(current); next.delete('category'); return next; }, { replace: true });
+    navigate('/shop');
   };
 
   // Helper for category counts
   const getCategoryCount = (slug) => {
     if (slug === 'all') return products.length;
-    return products.filter((p) => p.category === slug).length;
+    const category = categoriesBySlug.get(slug);
+    const childSlugs = category && !category.parentId
+      ? shopCategories.filter((child) => child.parentId === slug).map((child) => child.slug)
+      : [];
+    return products.filter((p) => p.category === slug || childSlugs.includes(p.category)).length;
   };
 
   // Filter & Sort Pipeline
   const filteredProducts = useMemo(() => {
+    const selected = categoriesBySlug.get(selectedCategory);
+    const selectedCategorySlugs = selected && !selected.parentId
+      ? new Set([selected.slug, ...shopCategories.filter((child) => child.parentId === selected.slug).map((child) => child.slug)])
+      : new Set([selectedCategory]);
+    const query = searchQuery.toLowerCase().trim();
     return products
       .filter((p) => {
         // Category Match
-        const matchesCategory =
-          selectedCategory === 'all' || p.category === selectedCategory;
+        const matchesCategory = selectedCategory === 'all' || selectedCategorySlugs.has(p.category);
 
         // Price Match
         const matchesPrice = priceRange === null || p.price <= priceRange;
@@ -103,14 +131,13 @@ const ShopView = ({ products, shopCategories }) => {
           (stockFilter === 'made-to-order' && (p.inStock === false || p.stockStatus === 'Made to Order'));
 
         // Search Match across name, materials, category, description, collection
-        const q = searchQuery.toLowerCase().trim();
         const matchesSearch =
-          !q ||
-          p.name.toLowerCase().includes(q) ||
-          (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
-          (p.collection && p.collection.toLowerCase().includes(q)) ||
-          (p.description && p.description.toLowerCase().includes(q)) ||
-          (p.materials && p.materials.some((m) => m.toLowerCase().includes(q)));
+          !query ||
+          p.name.toLowerCase().includes(query) ||
+          (p.categoryName && p.categoryName.toLowerCase().includes(query)) ||
+          (p.collection && p.collection.toLowerCase().includes(query)) ||
+          (p.description && p.description.toLowerCase().includes(query)) ||
+          (p.materials && p.materials.some((m) => m.toLowerCase().includes(query)));
 
         return matchesCategory && matchesPrice && matchesStock && matchesSearch;
       })
@@ -121,7 +148,7 @@ const ShopView = ({ products, shopCategories }) => {
         if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
         return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
       });
-  }, [products, selectedCategory, priceRange, stockFilter, searchQuery, sortBy]);
+  }, [products, shopCategories, categoriesBySlug, selectedCategory, priceRange, stockFilter, searchQuery, sortBy]);
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage) || 1;
@@ -143,27 +170,49 @@ const ShopView = ({ products, shopCategories }) => {
     priceRange !== null ||
     stockFilter !== 'all';
 
+  const categoryBreadcrumb = rootCategory
+    ? [
+        { label: 'Shop', to: '/shop' },
+        ...(activeCategory?.parentId
+          ? [{ label: rootCategory.name, to: categoryPath(rootCategory) }, { label: activeCategory.name }]
+          : [{ label: rootCategory.name }]),
+      ]
+    : [{ label: 'Furniture Collection' }];
+  const pageTitle = activeCategory?.name || 'Curated Furniture';
+  const pageDescription = activeCategory?.seoDescription || activeCategory?.description
+    || (activeCategory
+      ? `Explore ${activeCategory.name} from the Symmetry Interiors furniture collection.`
+      : 'Every piece is made to order in our own workshop, from Italian travertine, seasoned European hardwoods and natural leathers.');
+  const categoryHasNoProducts = Boolean(activeCategory && !activeCategory.productCount);
+
   return (
     <div className="pb-20 sm:pb-32 space-y-12 sm:space-y-16 overflow-x-clip">
-      <SeoMeta page="shop" title={SEO_DEFAULTS.shop.title} description={SEO_DEFAULTS.shop.description} />
+      <SeoMeta
+        page={activeCategory ? undefined : 'shop'}
+        title={activeCategory?.seoTitle || (activeCategory ? `${activeCategory.name} | ${SEO_DEFAULTS.shop.title}` : SEO_DEFAULTS.shop.title)}
+        description={activeCategory ? pageDescription : SEO_DEFAULTS.shop.description}
+      />
 
       <PageHero
         page="shop"
-        breadcrumb={[{ label: 'Furniture Collection' }]}
-        eyebrow="Furniture Collection"
-        title="Curated Furniture"
-        highlight="& Decor."
-        subtitle="Every piece is made to order in our own workshop, from Italian travertine, seasoned European hardwoods and natural leathers."
-        image={heroImage('/images/hero/stock-shop.jpeg')}
-        imageAlt="A living room furnished with curated pieces"
+        breadcrumb={categoryBreadcrumb}
+        eyebrow={activeCategory?.parentName || 'Furniture Collection'}
+        title={pageTitle}
+        highlight={activeCategory ? null : '& Decor.'}
+        subtitle={pageDescription}
+        image={heroImage(activeCategory?.image || rootCategory?.image || '/images/hero/stock-shop.jpeg')}
+        imageAlt={activeCategory ? `${activeCategory.name} furniture collection` : 'A living room furnished with curated pieces'}
         navCta={{ label: 'View bag', to: '/cart' }}
         stats={[
-          { value: '12', label: 'Curated Categories', sub: 'From Sofas to Objets' },
+          { value: String(topCategories.length || 16), label: 'Curated Categories', sub: 'From Living Rooms to Wellness' },
           { value: '100%', label: 'Natural Materials', sub: 'Stone, Solid Wood & Leather' },
           { value: '0.5mm', label: 'Precision Finish', sub: 'German CNC Machines' },
           { value: '10-Yr', label: 'Structural Warranty', sub: 'On Every Frame' },
         ]}
       />
+      <div className="site-container">
+        <Breadcrumb items={categoryBreadcrumb} />
+      </div>
 
       {/* =========================================================================
           SECTION 2 & 3: SEARCH & HORIZONTAL CATEGORY NAVIGATION
@@ -208,7 +257,7 @@ const ShopView = ({ products, shopCategories }) => {
           </button>
         </div>
 
-        {/* Category Navigation Pills Bar (All 12 Categories + All) */}
+        {/* Main category navigation, with a second row of subcategories when one is selected. */}
         <div className="relative">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             <button
@@ -222,9 +271,9 @@ const ShopView = ({ products, shopCategories }) => {
               <span>All Pieces ({products.length})</span>
             </button>
 
-            {shopCategories.map((cat) => {
+            {topCategories.map((cat) => {
               const count = getCategoryCount(cat.slug);
-              const isActive = selectedCategory === cat.slug;
+              const isActive = rootCategory?.slug === cat.slug;
 
               return (
                 <button
@@ -242,6 +291,21 @@ const ShopView = ({ products, shopCategories }) => {
               );
             })}
           </div>
+          {activeSubcategories.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar" aria-label={`${rootCategory.name} subcategories`}>
+              <button
+                onClick={() => handleCategorySelect(rootCategory.slug)}
+                className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] transition-colors ${!activeCategory?.parentId ? 'border-accent bg-accent/10 text-fg' : 'border-line bg-surface text-muted hover:text-fg'}`}
+              >All {rootCategory.name}</button>
+              {activeSubcategories.map((category) => (
+                <button
+                  key={category.slug}
+                  onClick={() => handleCategorySelect(category.slug)}
+                  className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] transition-colors ${selectedCategory === category.slug ? 'border-accent bg-accent/10 text-fg' : 'border-line bg-surface text-muted hover:text-fg'}`}
+                >{category.name}</button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -286,9 +350,9 @@ const ShopView = ({ products, shopCategories }) => {
                   <span className="font-mono text-[10px]">{products.length}</span>
                 </button>
 
-                {shopCategories.map((cat) => {
+                {topCategories.map((cat) => {
                   const count = getCategoryCount(cat.slug);
-                  const isSelected = selectedCategory === cat.slug;
+                  const isSelected = rootCategory?.slug === cat.slug;
 
                   return (
                     <button
@@ -429,14 +493,20 @@ const ShopView = ({ products, shopCategories }) => {
                   No Matching Pieces
                 </h3>
                 <p className="text-xs sm:text-sm text-muted mt-2 mb-6 max-w-md mx-auto leading-relaxed">
-                  Try a different search word, a higher price limit or another category.
+                  {categoryHasNoProducts ? `There are no pieces listed in ${activeCategory.name} just yet. Contact our team and we’ll help source the right piece.` : 'Try a different search word, a higher price limit or another category.'}
                 </p>
-                <button
-                  onClick={handleReset}
-                  className="px-6 py-3 rounded-full bg-fg text-on-accent dark:text-canvas text-[14px] tracking-[-0.01em] font-medium cursor-pointer shadow-md hover:bg-accent transition-colors"
-                >
-                  Reset All Filters
-                </button>
+                <div className="flex flex-wrap justify-center gap-3">
+                  {categoryHasNoProducts && (
+                    <Link
+                      to={`/contact?category=${encodeURIComponent(activeCategory.name)}`}
+                      className="px-6 py-3 rounded-full bg-accent text-on-accent text-[14px] tracking-[-0.01em] font-medium shadow-md hover:bg-accent-hover transition-colors"
+                    >Enquire about this category</Link>
+                  )}
+                  <button
+                    onClick={handleReset}
+                    className="px-6 py-3 rounded-full bg-fg text-on-accent dark:text-canvas text-[14px] tracking-[-0.01em] font-medium cursor-pointer shadow-md hover:bg-accent transition-colors"
+                  >Reset All Filters</button>
+                </div>
               </div>
             )}
 
@@ -497,7 +567,7 @@ const ShopView = ({ products, shopCategories }) => {
       <FilterDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        categories={shopCategories}
+        categories={topCategories}
         selectedCategory={selectedCategory}
         onSelectCategory={(slug) => {
           handleCategorySelect(slug);

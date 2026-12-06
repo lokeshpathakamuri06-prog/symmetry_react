@@ -5,7 +5,7 @@ import PublishBar from './PublishBar';
 import ThemeToggle from '../ThemeToggle';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
-export const AdminLayout = ({ children, title = 'Dashboard', subtitle }) => {
+export const AdminLayout = ({ children, title = 'Dashboard', subtitle, showPublish = true }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { adminUser } = useAdminAuth();
 
@@ -36,7 +36,7 @@ export const AdminLayout = ({ children, title = 'Dashboard', subtitle }) => {
           {/* Top Bar Actions & Badges */}
           <div className="flex items-center gap-2 shrink-0">
             {/* Unpublished changes + Publish */}
-            <PublishBar />
+            {showPublish && <PublishBar />}
 
             {/* Light / Dark toggle shared with the website */}
             <ThemeToggle />

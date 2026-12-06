@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { m } from 'framer-motion';
 import { useSiteText } from '../../context/PublicContentContext';
+import SmartImage from '../SmartImage';
 
 const InstagramIcon = ({ className = 'w-4 h-4' }) => (
   <svg
@@ -23,34 +24,38 @@ export const InstagramMosaic = () => {
   const { instagram } = useSiteText('company');
   const posts = [
     {
-      image: '/drive_products/LC0001-1.jpeg',
-      caption: 'Hans Sculptural Shell Chair • American Walnut & Nappa Leather',
-      tag: '#SymmetryInteriors #TripodDesign',
+      image: '/images/instagram/interior-shelving.jpg',
+      caption: 'Warm wood, soft textures and thoughtful design',
+      url: 'https://www.instagram.com/symmetryinteriors.ltd/p/De_XOSRqfHF/',
     },
     {
-      image: '/drive_products/LC0002.jpeg',
-      caption: 'Forma Sculptural Seat • Steam-Bent Ash & Organic Ergonomics',
-      tag: '#KyotoMinimalist #SolidHardwood',
+      image: '/images/instagram/leather-chair.jpg',
+      caption: 'Rich leather and sculptural lines',
+      objectPosition: '50% 55%',
+      url: 'https://www.instagram.com/symmetryinteriors.ltd/p/Dd8_sf1EnNx/',
     },
     {
-      image: '/drive_products/LC0005.jpeg',
-      caption: 'Aura Organic Bouclé Armchair in bespoke residence',
-      tag: '#MilaneseMonolith #ItalianBouclé',
+      image: '/images/instagram/upcycled-textile.jpg',
+      caption: 'Upcycled textiles made into a sustainable statement',
+      url: 'https://www.instagram.com/symmetryinteriors.ltd/p/Dds_1v2kpO5/',
     },
     {
-      image: '/drive_products/LC0007.jpeg',
-      caption: 'Nordic Studio Occasional Chair with tailored saddle leather',
-      tag: '#DanishHeritage #QuietLuxury',
+      image: '/images/instagram/sculptural-chair.jpg',
+      caption: 'A sculptural chair in tactile bouclé',
+      objectPosition: '50% 58%',
+      url: 'https://www.instagram.com/symmetryinteriors.ltd/reel/De9UyoLqYzZ/',
     },
     {
-      image: '/drive_products/LC0009.jpeg',
-      caption: 'Pavilion Executive Club Chair • Obsidian Black Full-Grain',
-      tag: '#JubileeAtelier #ExecutiveSuite',
+      image: '/images/instagram/statement-sofa.jpg',
+      caption: 'Bold curves and rich textures',
+      objectPosition: '50% 69%',
+      url: 'https://www.instagram.com/symmetryinteriors.ltd/reel/DfOkqStqisL/',
     },
     {
-      image: '/drive_products/LC0012.jpeg',
-      caption: 'Checking the shape and finish in our studio',
-      tag: '#CollectorFurniture #HyderabadArchitecture',
+      image: '/images/instagram/outdoor-living.jpg',
+      caption: 'Outdoor furniture for slow mornings',
+      objectPosition: '50% 75%',
+      url: 'https://www.instagram.com/symmetryinteriors.ltd/reel/DewRe6gqWh7/',
     },
   ];
 
@@ -85,37 +90,41 @@ export const InstagramMosaic = () => {
         </a>
       </div>
 
-      {/* 6-Grid Mosaic */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      {/* Instagram post mosaic */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
         {posts.map((post, idx) => (
           <m.a
-            key={idx}
-            href={instagram}
+            key={post.url}
+            href={post.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`View Instagram post: ${post.caption}`}
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: idx * 0.05 }}
-            className="group relative aspect-square rounded-2xl overflow-hidden bg-[#E5ECEC] dark:bg-[#132838] block"
+            className="group relative block aspect-square isolate overflow-hidden rounded-[24px] border border-black/5 bg-[#E5ECEC] shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-[#132838]"
           >
-            <img
+            <SmartImage
               src={post.image}
               alt={post.caption}
+              sizes="(min-width: 1280px) 16vw, (min-width: 640px) 33vw, 50vw"
               loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+              style={{ objectPosition: post.objectPosition || 'center' }}
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-[#07121C]/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-4 flex flex-col justify-between text-white">
+            <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#07121C]/95 via-[#07121C]/35 to-transparent p-4 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
               <div className="flex justify-end">
-                <InstagramIcon className="w-4 h-4 text-[#BCA575]" />
+                <span className="rounded-full bg-black/30 p-2 backdrop-blur-sm">
+                  <InstagramIcon className="h-4 w-4 text-[#F5F1E8]" />
+                </span>
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-light leading-snug line-clamp-3 text-[#F5F1E8]">
                   {post.caption}
                 </p>
-                <span className="text-[11px] sm:text-xs uppercase tracking-[0.15em] text-[#BCA575] mt-1.5 block font-medium">
-                  {post.tag}
+                <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#D9C59A] sm:text-[11px]">
+                  View post <ArrowUpRight className="h-3 w-3" />
                 </span>
               </div>
             </div>

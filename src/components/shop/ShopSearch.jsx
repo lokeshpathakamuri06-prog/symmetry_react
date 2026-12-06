@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import SmartImage from '../SmartImage';
-import { matchesSearch, formatINR } from '../../lib/shop';
+import { matchesSearch, productPath } from '../../lib/shop';
+import { productEnquiryPath } from '../../lib/productEnquiry';
 
 /**
  * Shop search with live suggestions (Amazon style): matching products appear under the box
@@ -99,20 +100,26 @@ export const ShopSearch = ({ products, value, onSearch, className = '' }) => {
           className="absolute z-30 left-0 right-0 mt-2 rounded-2xl bg-surface shadow-tile-hover border border-line/60 dark:border-line overflow-hidden"
         >
           {suggestions.map((p, i) => (
-            <li key={p.id} id={`${listId}-${i}`} role="option" aria-selected={active === i}>
-              <button
-                type="button"
-                onMouseEnter={() => setActive(i)}
-                onClick={() => navigate(`/shop/${p.id}`)}
-                className={`w-full flex items-center gap-3 px-3 py-2 text-left ${active === i ? 'bg-sunken/60' : ''}`}
-              >
-                <SmartImage src={p.images?.[0]} sizes="48px" alt="" className="w-11 h-11 rounded-lg object-cover bg-sunken shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-medium text-fg truncate">{p.name}</span>
-                  <span className="block text-[12px] text-muted truncate">in {p.categoryName}</span>
-                </span>
-                <span className="text-[13px] font-semibold text-fg tabular-nums shrink-0">{formatINR(p.price)}</span>
-              </button>
+            <li key={p.id} id={`${listId}-${i}`} role="option" aria-selected={active === i} className={`flex items-center gap-2 px-3 py-2 ${active === i ? 'bg-sunken/60' : ''}`}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => navigate(productPath(p))}
+                  className="min-w-0 flex flex-1 items-center gap-3 text-left"
+                >
+                  <SmartImage src={p.images?.[0]} sizes="48px" alt="" className="w-11 h-11 rounded-lg object-cover bg-sunken shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium text-fg truncate">{p.name}</span>
+                    <span className="block text-[12px] text-muted truncate">in {p.categoryName}</span>
+                  </span>
+                </button>
+                <Link
+                  to={productEnquiryPath(p)}
+                  onClick={() => setOpen(false)}
+                  className="shrink-0 rounded-full bg-accent px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-on-accent hover:bg-accent-hover transition-colors"
+                >
+                  Enquire
+                </Link>
             </li>
           ))}
           <li>

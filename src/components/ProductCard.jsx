@@ -4,9 +4,10 @@ import { Heart, Eye, ShoppingBag, Check } from 'lucide-react';
 import { m } from 'framer-motion';
 import { reveal } from '../lib/motion';
 import { useCart } from '../context/CartContext';
-import { discountOf, isInStock, isSoldOut, fewLeft, stockLabel, formatINR, productPath } from '../lib/shop';
+import { isInStock, isSoldOut, fewLeft, stockLabel, productPath } from '../lib/shop';
 import AppleCardWrapper from './AppleCardWrapper';
 import SmartImage from './SmartImage';
+import { productEnquiryPath } from '../lib/productEnquiry';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80';
 
@@ -21,7 +22,7 @@ const badgeOf = (product) => {
 
 /**
  * Product tile for the shop grid and Home: photo, badge, name, category,
- * stock, price (before GST) with the original price and discount, Add to Cart and Quick view. The whole photo
+ * stock, enquiry action, Add to Cart and Quick view. The whole photo
  * and the name open the product page.
  */
 export const ProductCard = ({ product, onQuickView, index = 0 }) => {
@@ -30,7 +31,6 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
   const [imgSrc, setImgSrc] = useState(() => product.images?.[0] || product.image || FALLBACK_IMAGE);
 
   const isWishlisted = wishlist?.includes(product.id);
-  const discount = discountOf(product);
   const inStock = isInStock(product);
   const soldOut = isSoldOut(product);
   const left = fewLeft(product);
@@ -73,12 +73,6 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
             <Heart className={`w-4 h-4 transition-colors duration-300 ${isWishlisted ? 'fill-[#E0533D] text-[#E0533D]' : 'text-current'}`} />
           </button>
 
-          {discount > 0 && (
-            <span className="absolute top-3 left-3 z-10 rounded-full bg-[#B64400] text-white text-[11px] sm:text-[12px] font-semibold px-2 py-0.5">
-              {discount}% off
-            </span>
-          )}
-
           {onQuickView && (
             <button
               onClick={(e) => {
@@ -103,15 +97,12 @@ export const ProductCard = ({ product, onQuickView, index = 0 }) => {
             {product.categoryName || product.category || product.collection || 'Interiors'}
           </span>
 
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-fg">{formatINR(product.price)}</span>
-            <span className="text-[12px] sm:text-[13px] text-muted">+ GST</span>
-            {discount > 0 && (
-              <span className="text-[12px] sm:text-[13px] text-subtle">
-                <span className="sr-only">Original price </span><span className="line-through">{formatINR(product.originalPrice)}</span>
-              </span>
-            )}
-          </div>
+          <Link
+            to={productEnquiryPath(product)}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent px-4 text-[13px] sm:text-sm font-semibold tracking-[0.02em] text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+          >
+            Enquire Now
+          </Link>
 
           <span className={`mt-1 inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] ${soldOut ? 'text-red-600 dark:text-red-400' : inStock ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${soldOut ? 'bg-red-500' : inStock ? 'bg-emerald-500' : 'bg-amber-500'}`} />

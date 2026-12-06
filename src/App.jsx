@@ -18,7 +18,7 @@ import FloatingActionStack from './components/FloatingActionStack';
 import CartToast from './components/shop/CartToast';
 import SmoothScroll from './components/SmoothScroll';
 import PageTransition, { RouteFallback } from './components/motion/PageTransition';
-import SiteOpener from './components/SiteOpener';
+import WebsiteVisualSettings from './components/WebsiteVisualSettings';
 
 // Not needed for the first screen: the chat loads once the page is idle, search when first opened
 const ChatBot = lazy(() => import('./components/ChatBot'));
@@ -51,6 +51,8 @@ const Projects = lazy(() => import('./pages/Projects'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const Sourcing = lazy(() => import('./pages/Sourcing'));
 const Shop = lazy(() => import('./pages/Shop'));
+const ShopRoute = lazy(() => import('./pages/ShopRoute'));
+const ShopCategoryRoute = lazy(() => import('./pages/ShopRoute').then((module) => ({ default: module.ShopCategoryRoute })));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const Cart = lazy(() => import('./pages/Cart'));
 const Checkout = lazy(() => import('./pages/Checkout'));
@@ -69,6 +71,7 @@ const AccountOrder = lazy(() => import('./pages/account/Account').then((m) => ({
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminPageContent = lazy(() => import('./pages/admin/AdminPageContent'));
+const AdminVisualEditor = lazy(() => import('./pages/admin/AdminVisualEditor'));
 const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminPageBanners = lazy(() => import('./pages/admin/AdminPageBanners'));
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
@@ -134,12 +137,6 @@ const PrefetchPublicPages = () => {
   return null;
 };
 
-// Intro animation is for the public site only, not the admin console
-const StorefrontOpener = () => {
-  const location = useLocation();
-  return location.pathname.startsWith('/admin') ? null : <SiteOpener />;
-};
-
 // Shell Layout Wrapper
 const StorefrontShell = ({ children }) => {
   const location = useLocation();
@@ -152,6 +149,7 @@ const StorefrontShell = ({ children }) => {
   return (
     <SmoothScroll>
       <div className="min-h-screen flex flex-col bg-canvas text-fg transition-colors duration-300 relative">
+        <WebsiteVisualSettings />
         <ScrollToTop />
         <Header />
 
@@ -186,7 +184,6 @@ export const App = () => {
             <AdminAuthProvider>
               <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || undefined}>
               <CartProvider>
-                <StorefrontOpener />
                 <PrefetchPublicPages />
                 <StorefrontShell>
                   <Suspense fallback={<RouteFallback />}>
@@ -199,7 +196,8 @@ export const App = () => {
                     <Route path="/projects/:id" element={<ProjectDetail />} />
                     <Route path="/sourcing" element={<Sourcing />} />
                     <Route path="/shop" element={<Shop />} />
-                    <Route path="/shop/:id" element={<ProductDetail />} />
+                    <Route path="/shop/:categorySlug/:subCategorySlug" element={<ShopCategoryRoute />} />
+                    <Route path="/shop/:id" element={<ShopRoute />} />
                     <Route path="/cart" element={SHOP_SIGN_IN ? <RequireCustomer><Cart /></RequireCustomer> : <Cart />} />
                     <Route path="/checkout" element={SHOP_SIGN_IN ? <RequireCustomer><Checkout /></RequireCustomer> : <Checkout />} />
                     <Route path="/order-success" element={<OrderSuccess />} />
@@ -227,6 +225,7 @@ export const App = () => {
                     {/* Admin Protected Routes */}
                     <Route path="/admin" element={<AdminProtectedRoute><AdminDashboard /></AdminProtectedRoute>} />
                     <Route path="/admin/content" element={<AdminProtectedRoute><AdminPageContent /></AdminProtectedRoute>} />
+                    <Route path="/admin/editor" element={<AdminProtectedRoute><AdminVisualEditor /></AdminProtectedRoute>} />
                     <Route path="/admin/banners" element={<AdminProtectedRoute><AdminBanners /></AdminProtectedRoute>} />
                     <Route path="/admin/page-banners" element={<AdminProtectedRoute><AdminPageBanners /></AdminProtectedRoute>} />
                     <Route path="/admin/products" element={<AdminProtectedRoute><AdminProducts /></AdminProtectedRoute>} />

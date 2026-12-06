@@ -4,10 +4,8 @@ import { scrollToTarget } from '../lib/scroll';
 import { reveal } from '../lib/motion';
 import { 
   MapPin, 
-  CheckCircle2, 
   ShieldCheck, 
   Sparkles, 
-  Award,
   ArrowUpRight
 } from 'lucide-react';
 import SeoMeta from '../components/SeoMeta';
@@ -15,10 +13,21 @@ import { SEO_DEFAULTS } from '../lib/seoDefaults';
 import Button from '../components/Button';
 import { sourcingCountries, sourcingProcess, sourcingStats } from '../data/sourcing';
 import { heroImage } from '../lib/staticImages';
+import { heroImageProps } from '../lib/images';
 import PageHero from '../components/PageHero';
+import { useSiteText } from '../context/PublicContentContext';
 
 
 export const Sourcing = () => {
+  const text = useSiteText('sourcing');
+  const countries = sourcingCountries.map((country, countryIndex) => ({
+    ...country,
+    galleryImages: country.galleryImages.map((image, imageIndex) => ({
+      ...image,
+      url: text[`country${String(countryIndex + 1).padStart(2, '0')}Image${String(imageIndex + 1).padStart(2, '0')}`] || image.url,
+    })),
+  }));
+
   const scrollToAnchor = (anchorId) => {
     scrollToTarget(document.getElementById(anchorId));
   };
@@ -34,7 +43,7 @@ export const Sourcing = () => {
         title="Craftsmanship"
         highlight="Without Borders"
         subtitle="Twenty-five years of direct extraction rights at Italian stone quarries and generational contracts with master craft guilds across China, Malaysia, Vietnam, and Bali."
-        image={heroImage('/images/hero/stock-sourcing.jpeg')}
+        image={text.heroImage ? heroImageProps(text.heroImage) : heroImage('/images/hero/stock-sourcing.jpeg')}
         imageAlt="A container ship being loaded at a port"
         stats={sourcingStats}
       />
@@ -54,7 +63,7 @@ export const Sourcing = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {sourcingCountries.map((country) => (
+            {countries.map((country) => (
               <button
                 key={country.id}
                 onClick={() => scrollToAnchor(country.anchorId)}
@@ -79,7 +88,7 @@ export const Sourcing = () => {
           5. Bali
           ========================================================================= */}
       <div className="space-y-20 sm:space-y-32 site-container">
-        {sourcingCountries.map((country, idx) => {
+        {countries.map((country, idx) => {
           const isEven = idx % 2 === 1;
 
           return (
@@ -223,28 +232,6 @@ export const Sourcing = () => {
                       </div>
                     </div>
 
-                    {/* Craftsmanship Highlights & Technical Benchmarks */}
-                    <div className="pt-2">
-                      <div className="flex items-center gap-2 mb-3 pb-2 border-b border-line/60 dark:border-line">
-                        <Award className="w-4 h-4 text-accent" />
-                        <h4 className="text-xs font-semibold text-fg">
-                          Craftsmanship Highlights &amp; Technical Standards
-                        </h4>
-                      </div>
-
-                      <ul className="space-y-2">
-                        {country.craftsmanshipHighlights.map((highlight, hIdx) => (
-                          <li
-                            key={hIdx}
-                            className="flex items-start gap-2.5 text-xs sm:text-sm text-muted leading-relaxed"
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                            <span>{highlight}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
                     {/* Action CTA Button */}
                     <div className="pt-4 flex flex-wrap items-center gap-4">
                       <Button
@@ -300,21 +287,7 @@ export const Sourcing = () => {
             </m.p>
           </div>
 
-          {/* Stepper Progress Track Connector (Desktop Only) */}
-          <div className="hidden lg:block relative mb-8">
-            <div className="absolute top-6 left-12 right-12 h-[2px] bg-line -z-0" />
-            <div className="grid grid-cols-5 gap-6 text-center relative z-10">
-              {sourcingProcess.map((step, idx) => (
-                <div key={idx} className="flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-surface border-2 flex items-center justify-center text-xs font-mono font-bold text-accent">
-                    {step.step}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 5-Step Process Pipeline Cards */}
+          {/* Process Pipeline Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-6">
             {sourcingProcess.map((step, idx) => {
               const StepIcon = step.icon;
@@ -327,17 +300,9 @@ export const Sourcing = () => {
                   className="relative p-4 sm:p-7 rounded-[24px] sm:rounded-[32px] bg-gradient-to-b from-surface via-surface to-canvas dark:via-canvas border border-line shadow-lg hover:shadow-[0_25px_50px_rgba(54,101,107,0.16)] dark:hover:shadow-[0_25px_50px_rgba(0,0,0,0.7)] hover:border-accent/70 transition-all duration-500 flex flex-col justify-between overflow-hidden group"
                 >
 
-                  {/* Faint Giant Watermark Numeral */}
-                  <span className="absolute -top-2 -right-1 sm:-top-3 sm:-right-2 font-bold text-5xl sm:text-7xl text-accent/10 group-hover:text-accent/20 group-hover:scale-[1.05] transition-all duration-500 select-none pointer-events-none">
-                    {step.step}
-                  </span>
-
                   <div className="relative z-10 space-y-3 sm:space-y-4">
-                    {/* Top Row: Phase Tag & Glowing Icon Pod */}
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10.5px] sm:text-[12px] font-mono bg-sunken/60 dark:bg-sunken border border-line/60 dark:border-line text-accent font-semibold group-hover:bg-accent group-hover:text-on-accent transition-colors duration-300">
-                        PHASE {step.step}
-                      </span>
+                    {/* Glowing Icon Pod */}
+                    <div className="flex justify-end">
                       <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-gradient-to-br from-canvas to-sunken dark:from-sunken dark:to-canvas border border-line items-center justify-center text-accent shadow-sm group-hover:scale-115 group-hover:rotate-6 group-hover:border-accent transition-all duration-500">
                         <StepIcon className="w-5 h-5 stroke-[1.5]" />
                       </div>
@@ -377,13 +342,6 @@ export const Sourcing = () => {
                       ))}
                     </div>
 
-                    {/* Card Bottom Step Progress Link */}
-                    <div className="mt-4 pt-3 border-t border-line/40 flex items-center justify-between text-[10px] font-mono text-subtle">
-                      <span>STEP 0{idx + 1} / 05</span>
-                      <span className="flex items-center gap-1 text-accent group-hover:translate-x-1 transition-transform duration-300 font-semibold">
-                        Forward &rarr;
-                      </span>
-                    </div>
                   </div>
                 </m.div>
               );

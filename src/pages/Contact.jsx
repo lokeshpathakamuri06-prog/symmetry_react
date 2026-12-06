@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   MapPin,
   Phone,
@@ -63,15 +64,17 @@ const BUDGET_RANGES = [
 ];
 
 export const Contact = () => {
+  const location = useLocation();
+  const productName = new URLSearchParams(location.search).get('product')?.trim();
   const company = useSiteText('company');
   const contactText = useSiteText('contact');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    projectType: PROJECT_TYPES[0],
+    projectType: productName ? 'Custom Furniture' : PROJECT_TYPES[0],
     budgetRange: BUDGET_RANGES[1],
-    message: ''
+    message: productName ? `I'm interested in ${productName}. Please share more details about this piece.` : ''
   });
 
   const [errors, setErrors] = useState({});

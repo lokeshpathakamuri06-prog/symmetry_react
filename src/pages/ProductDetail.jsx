@@ -27,7 +27,8 @@ import { useCart } from '../context/CartContext';
 import ContentState from '../components/ContentState';
 import { usePublicContent } from '../context/PublicContentContext';
 import SmartImage from '../components/SmartImage';
-import { isSoldOut, fewLeft, productPath, formatINR, DELIVERY_FEE, FREE_DELIVERY_ABOVE, GST_RATE } from '../lib/shop';
+import { isSoldOut, fewLeft, productPath } from '../lib/shop';
+import { productEnquiryPath } from '../lib/productEnquiry';
 import NotFound from './NotFound';
 
 // Loads published content, then renders the page exactly as before
@@ -124,9 +125,6 @@ const ProductDetailView = ({ products }) => {
     }, 2200);
   };
 
-  const discountPercent = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
 
   return (
     <div className="pt-28 pb-24 space-y-16 sm:space-y-24">
@@ -248,32 +246,14 @@ const ProductDetailView = ({ products }) => {
               </h1>
             </div>
 
-            {/* Pricing Section */}
+            {/* Enquiry action replaces customer-facing pricing. */}
             <div className="p-5 rounded-2xl bg-sunken/50 dark:bg-surface">
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-bold tracking-tight text-fg">
-                  ₹{product.price.toLocaleString('en-IN')}
-                </span>
-                <span className="text-xs font-medium text-muted">+ {Math.round(GST_RATE * 100)}% GST</span>
-                {product.originalPrice > product.price && (
-                  <span className="text-base text-[#4F6467] dark:text-muted line-through">
-                    ₹{product.originalPrice.toLocaleString('en-IN')}
-                  </span>
-                )}
-                {discountPercent > 0 && (
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                    Save {discountPercent}%
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-muted mt-2 flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-accent" />
-                <span>
-                  {product.price > FREE_DELIVERY_ABOVE
-                    ? 'Free insured delivery and installation across India.'
-                    : `Delivery and installation ${formatINR(DELIVERY_FEE)}, free on orders above ${formatINR(FREE_DELIVERY_ABOVE)}.`}
-                </span>
-              </p>
+              <Link
+                to={productEnquiryPath(product)}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-accent px-6 text-[15px] font-medium tracking-[-0.01em] text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                Enquire Now
+              </Link>
             </div>
 
             {/* Description */}

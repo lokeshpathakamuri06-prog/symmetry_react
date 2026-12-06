@@ -11,9 +11,9 @@ import ProjectCard from '../components/ProjectCard';
 import Button from '../components/Button';
 import ContentState from '../components/ContentState';
 import { usePublicContent } from '../context/PublicContentContext';
-import SmartImage from '../components/SmartImage';
 import { heroImage } from '../lib/staticImages';
 import PageHero from '../components/PageHero';
+import SmartImage from '../components/SmartImage';
 
 // Curated architectural project walkthrough video streams
 const PROJECT_VIDEOS = [
@@ -121,23 +121,19 @@ const ProjectsView = ({ projects }) => {
             {/* Ambient golden radial glow */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none group-hover:scale-[1.05] transition-transform duration-700" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
-              {/* Featured Visual */}
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7 relative aspect-[16/10] rounded-2xl sm:rounded-tile overflow-hidden bg-sunken">
-                <SmartImage sizes="100vw" priority
+                <SmartImage
                   src={featuredProject.heroImage}
                   alt={featuredProject.title}
+                  sizes="(min-width: 1024px) 58vw, 100vw"
+                  priority
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-
-                {/* Floating Tag */}
-                <div className="absolute top-4 left-4 z-10">
-                  <span className="px-3.5 py-1.5 rounded-full text-[12px] font-sans font-medium bg-fg/85 dark:bg-canvas/85 text-[#BCA575] backdrop-blur-md border border-[#BCA575]/30 shadow-md">
-                    Featured Project
-                  </span>
-                </div>
-
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none" />
+                <span className="absolute top-4 left-4 z-10 px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-fg/85 dark:bg-canvas/85 text-[#BCA575] backdrop-blur-md border border-[#BCA575]/30 shadow-md">
+                  Featured Project
+                </span>
                 <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between text-[#F5F1E8] text-xs font-mono">
                   <span className="flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#BCA575]" />
@@ -149,22 +145,24 @@ const ProjectsView = ({ projects }) => {
 
               {/* Featured Narrative */}
               <div className="lg:col-span-5 space-y-5">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold text-accent">
-                    {featuredProject.typology} Architecture
-                  </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs font-semibold text-accent">
+                  {featuredProject.typology} Architecture
+                </span>
+                {featuredProject.completionYear && (
                   <span className="text-xs font-mono text-subtle">
                     • {featuredProject.completionYear}
                   </span>
-                </div>
+                )}
+              </div>
 
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-fg leading-tight group-hover:text-accent transition-colors duration-300">
-                  {featuredProject.title}
-                </h2>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-fg leading-tight group-hover:text-accent transition-colors duration-300">
+                {featuredProject.title}
+              </h2>
 
-                <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                  {featuredProject.summary}
-                </p>
+              <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                {featuredProject.summary}
+              </p>
 
                 {/* Stats Grid with Interactive Tiles */}
                 {featuredProject.stats && (
@@ -204,7 +202,7 @@ const ProjectsView = ({ projects }) => {
                   </div>
                 )}
 
-                <div className="pt-3">
+              <div className="pt-3">
                   <Button
                     to={`/projects/${featuredProject.id}`}
                     variant="primary"
@@ -213,8 +211,8 @@ const ProjectsView = ({ projects }) => {
                   >
                     View This Project
                   </Button>
-                </div>
               </div>
+            </div>
             </div>
           </m.div>
         </section>

@@ -89,8 +89,8 @@ export const answerFor = (question, { company = {}, name = '' } = {}) => {
       };
     case 'price':
       return {
-        text: 'Every interior is designed for its space, so the cost depends on the area, the scope (design only or complete turnkey) and the materials you choose. After a short consultation we share a detailed estimate. Furniture in our shop shows its price on each piece.',
-        links: [{ label: 'Get an estimate', to: '/contact' }, { label: 'Shop prices', to: '/shop' }],
+        text: 'Every interior is designed for its space, so the cost depends on the area, the scope (design only or complete turnkey) and the materials you choose. After a short consultation we share a detailed estimate. For furniture, enquire about a piece and our team will share tailored details.',
+        links: [{ label: 'Get an estimate', to: '/contact' }, { label: 'Enquire about furniture', to: '/shop' }],
         chips: ['Book a consultation', 'Delivery & GST'],
       };
     case 'hours':
@@ -129,7 +129,7 @@ export const answerFor = (question, { company = {}, name = '' } = {}) => {
       };
     case 'delivery':
       return {
-        text: 'Shop prices are shown before 18% GST. Delivery is free on orders above ₹1,50,000; below that a delivery charge of ₹3,500 applies. Our team confirms delivery and installation dates with you after your order request.',
+        text: 'Our team will confirm applicable taxes, delivery and installation details with you when you enquire about a furniture piece.',
         links: [{ label: 'Open the shop', to: '/shop' }],
         chips: ['Talk to the team'],
       };
